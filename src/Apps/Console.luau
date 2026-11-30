@@ -31,7 +31,7 @@ module.New = function()
 	ConsoleFrame["BorderSizePixel"] = 0;
 	ConsoleFrame["AutoButtonColor"] = false;
 	ConsoleFrame["BackgroundTransparency"] = 1;
-	ConsoleFrame["BackgroundColor3"] = Color3.fromRGB(47, 47, 47);
+	Environment.SetColor(ConsoleFrame, "BackgroundColor3", Environment.Settings.Theme.Main4);
 	ConsoleFrame["Selectable"] = false;
 	ConsoleFrame["Size"] = UDim2.new(1,0,1,0);
 	ConsoleFrame["BorderColor3"] = Color3.fromRGB(0, 0, 0);
@@ -43,7 +43,7 @@ module.New = function()
 	G2L["3"] = Frame.new().Gui--Instance.new("Frame", ConsoleFrame);
 	G2L["3"].Parent = ConsoleFrame
 	G2L["3"]["BorderSizePixel"] = 0;
-	G2L["3"]["BackgroundColor3"] = Environment.Settings.Theme.Main3;
+	Environment.SetColor(G2L["3"], "BackgroundColor3", Environment.Settings.Theme.Main3);
 	G2L["3"]["AnchorPoint"] = Vector2.new(0.5, 1);
 	G2L["3"]["ClipsDescendants"] = true;
 	G2L["3"]["Size"] = UDim2.new(1, -8, 0, 22);
@@ -71,7 +71,7 @@ module.New = function()
 	G2L["5"]["BottomImage"] = [[rbxasset://textures/ui/Scroll/scroll-middle.png]];
 	G2L["5"]["AutomaticCanvasSize"] = Enum.AutomaticSize.X;
 	G2L["5"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["5"]["ScrollBarImageColor3"] = Color3.fromRGB(57, 57, 57);
+	Environment.SetColor(G2L["5"], "ScrollBarImageColor3", Environment.Settings.Theme.Main5);
 	G2L["5"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
 	G2L["5"]["ScrollBarThickness"] = 2;
 	G2L["5"]["BackgroundTransparency"] = 1;
@@ -80,10 +80,10 @@ module.New = function()
 	G2L["6"] = Instance.new("TextBox", G2L["5"]);
 	G2L["6"]["CursorPosition"] = -1;
 	G2L["6"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["6"]["PlaceholderColor3"] = Color3.fromRGB(211, 211, 211);
+	Environment.SetColor(G2L["6"], "PlaceholderColor3", Environment.Settings.Theme.Highlight8);
 	G2L["6"]["BorderSizePixel"] = 0;
 	G2L["6"]["TextSize"] = 13;
-	G2L["6"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
+	Environment.SetColor(G2L["6"], "TextColor3", Environment.Settings.Theme.Highlight8);
 	G2L["6"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["6"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
 	G2L["6"]["AutomaticSize"] = Enum.AutomaticSize.X;
@@ -109,7 +109,7 @@ module.New = function()
 	G2L["8"]["TextXAlignment"] = Enum.TextXAlignment.Left;
 	G2L["8"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["8"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["8"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
+	Environment.SetColor(G2L["8"], "TextColor3", Environment.Settings.Theme.Text);
 	G2L["8"]["BackgroundTransparency"] = 1;
 	G2L["8"]["RichText"] = true;
 	G2L["8"]["Size"] = UDim2.new(0, 246, 0, 22);
@@ -126,7 +126,7 @@ module.New = function()
 
 	G2L["backgroundOutput"] = Instance.new("Frame", ConsoleFrame);
 	G2L["backgroundOutput"]["BorderSizePixel"] = 0;
-	G2L["backgroundOutput"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
+	Environment.SetColor(G2L["backgroundOutput"], "BackgroundColor3", Environment.Settings.Theme.Main3);
 	G2L["backgroundOutput"]["Name"] = [[BackgroundOutput]];
 	G2L["backgroundOutput"]["AnchorPoint"] = Vector2.new(0, 0);
 	G2L["backgroundOutput"]["Size"] = UDim2.new(1, -8, 1, -55);
@@ -147,7 +147,7 @@ module.New = function()
 	G2L["a"]["BorderSizePixel"] = 0;
 	G2L["a"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
 	G2L["a"]["TopImage"] = '';
-	G2L["a"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
+	Environment.SetColor(G2L["a"], "BackgroundColor3", Environment.Settings.Theme.Main3);
 	G2L["a"].BackgroundTransparency = 1
 	G2L["a"]["Name"] = [[Output]];
 	G2L["a"]["ScrollBarImageTransparency"] = 0;
@@ -157,7 +157,7 @@ module.New = function()
 	G2L["a"]["Size"] = UDim2.new(1, -8, 1, -55);
 	G2L["a"]["Position"] = UDim2.new(0, 4, 0, 23);
 	G2L["a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["a"].ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
+	Environment.SetColor(G2L["a"], "ScrollBarImageColor3", Environment.Settings.Theme.Highlight7)
 	G2L["a"]["ScrollBarThickness"] = 16;
 	G2L["a"]["ZIndex"] = 1;
 
@@ -178,7 +178,7 @@ module.New = function()
 	G2L["c"] = Instance.new("UIStroke", G2L["a"]);
 	G2L["c"]["Transparency"] = 0.7;
 	G2L["c"]["Thickness"] = 1.25;
-	G2L["c"]["Color"] = Color3.fromRGB(12, 12, 12);
+	Environment.SetColor(G2L["c"], "Color", Environment.Settings.Theme.UIStroke);
 
 
 	-- StarterGui.ScreenGui.Console.Output.OutputTextSize
@@ -201,7 +201,7 @@ module.New = function()
 	-- StarterGui.ScreenGui.Console.TextSizeBox
 	G2L["10"] = Instance.new("Frame", ConsoleFrame);
 	G2L["10"]["BorderSizePixel"] = 0;
-	G2L["10"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
+	Environment.SetColor(G2L["10"], "BackgroundColor3", Environment.Settings.Theme.Main3);
 	G2L["10"]["ClipsDescendants"] = true;
 	G2L["10"]["Size"] = UDim2.new(0, 37, 0, 15);
 	G2L["10"]["Position"] = UDim2.new(0, 4, 0, 4);
@@ -211,11 +211,11 @@ module.New = function()
 
 	-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox
 	G2L["11"] = Instance.new("TextBox", G2L["10"]);
-	G2L["11"]["PlaceholderColor3"] = Color3.fromRGB(108, 108, 108);
+	Environment.SetColor(G2L["11"], "PlaceholderColor3", Environment.Settings.Theme.PlaceholderText);
 	G2L["11"]["BorderSizePixel"] = 0;
 	G2L["11"]["TextWrapped"] = true;
 	G2L["11"]["TextSize"] = 15;
-	G2L["11"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
+	Environment.SetColor(G2L["11"], "TextColor3", Environment.Settings.Theme.Highlight8);
 	G2L["11"]["TextScaled"] = true;
 	G2L["11"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["11"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
@@ -243,7 +243,7 @@ module.New = function()
 	-- StarterGui.ScreenGui.Console.Clear
 	G2L["14"] = Instance.new("ImageButton", ConsoleFrame);
 	G2L["14"]["BorderSizePixel"] = 0;
-	G2L["14"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+	Environment.SetColor(G2L["14"], "BackgroundColor3", Environment.Settings.Theme.Main5);
 	G2L["14"]["Size"] = UDim2.new(0, 37, 0, 15);
 	G2L["14"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
 	G2L["14"]["Name"] = [[Clear]];
@@ -259,7 +259,7 @@ module.New = function()
 	G2L["15"]["TextScaled"] = true;
 	G2L["15"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["15"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["15"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
+	Environment.SetColor(G2L["15"], "TextColor3", Environment.Settings.Theme.Text);
 	G2L["15"]["BackgroundTransparency"] = 1;
 	G2L["15"]["Size"] = UDim2.new(1, 0, 1, 0);
 	G2L["15"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
@@ -282,7 +282,7 @@ module.New = function()
 	G2L["17"]["TextEditable"] = false;
 	G2L["17"]["TextWrapped"] = true;
 	G2L["17"]["TextSize"] = 15;
-	G2L["17"]["TextColor3"] = Color3.fromRGB(171, 171, 171);
+	Environment.SetColor(G2L["17"], "TextColor3", Environment.Settings.Theme.Syntax.Text);
 	G2L["17"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["17"]["RichText"] = true;
 	G2L["17"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
@@ -305,7 +305,7 @@ module.New = function()
 	-- StarterGui.ScreenGui.Console.CtrlScroll
 	G2L["19"] = Instance.new("ImageButton", ConsoleFrame);
 	G2L["19"]["BorderSizePixel"] = 0;
-	G2L["19"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+	Environment.SetColor(G2L["19"], "BackgroundColor3", Environment.Settings.Theme.Main5);
 	G2L["19"]["Size"] = UDim2.new(0, 60, 0, 15);
 	G2L["19"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
 	G2L["19"]["Name"] = [[CtrlScroll]];
@@ -321,7 +321,7 @@ module.New = function()
 	G2L["1a"]["TextScaled"] = true;
 	G2L["1a"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["1a"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1a"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
+	Environment.SetColor(G2L["1a"], "TextColor3", Environment.Settings.Theme.Text);
 	G2L["1a"]["BackgroundTransparency"] = 1;
 	G2L["1a"]["Size"] = UDim2.new(1, 0, 1, 0);
 	G2L["1a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
@@ -336,7 +336,7 @@ module.New = function()
 	-- StarterGui.ScreenGui.Console.AutoScroll
 	G2L["20"] = Instance.new("ImageButton", ConsoleFrame);
 	G2L["20"]["BorderSizePixel"] = 0;
-	G2L["20"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+	Environment.SetColor(G2L["20"], "BackgroundColor3", Environment.Settings.Theme.Main5);
 	G2L["20"]["Size"] = UDim2.new(0, 60, 0, 15);
 	G2L["20"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
 	G2L["20"]["Name"] = [[AutoScroll]];
@@ -352,7 +352,7 @@ module.New = function()
 	G2L["1e"]["TextScaled"] = true;
 	G2L["1e"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 	G2L["1e"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1e"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
+	Environment.SetColor(G2L["1e"], "TextColor3", Environment.Settings.Theme.Text);
 	G2L["1e"]["BackgroundTransparency"] = 1;
 	G2L["1e"]["Size"] = UDim2.new(1, 0, 1, 0);
 	G2L["1e"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
@@ -375,204 +375,8 @@ module.New = function()
 	G2L["1d"]["Name"] = [[SyntaxHighlighter]];
 
 
-	-- Require G2L wrapper
-	local G2L_REQUIRE = require;
-	local G2L_MODULES = {};
-	local function require(Module)
-		local ModuleState = G2L_MODULES[Module];
-		if ModuleState then
-			if not ModuleState.Required then
-				ModuleState.Required = true;
-				ModuleState.Value = ModuleState.Closure();
-			end
-			return ModuleState.Value;
-		end;
-		return G2L_REQUIRE(Module);
-	end
 
-	G2L_MODULES[G2L["1d"]] = {
-		Closure = function()
-			local script = G2L["1d"];local highlighter = {}
-			local keywords = {
-				lua = {
-					"and", "break", "or", "else", "elseif", "if", "then", "until", "repeat", "while", "do", "for", "in", "end",
-					"local", "return", "function", "export"
-				},
-				rbx = {
-					"game", "workspace", "script", "math", "string", "table", "task", "wait", "select", "next", "Enum",
-					"error", "warn", "tick", "assert", "shared", "loadstring", "tonumber", "tostring", "type",
-					"typeof", "unpack", "print", "Instance", "CFrame", "Vector3", "Vector2", "Color3", "UDim", "UDim2", "Ray", "BrickColor",
-					"OverlapParams", "RaycastParams", "Axes", "Random", "Region3", "Rect", "TweenInfo",
-					"collectgarbage", "not", "utf8", "pcall", "xpcall", "_G", "setmetatable", "getmetatable", "os", "pairs", "ipairs"
-				},
-				exploit = {
-					"hookmetamethod", "hookfunction", "getgc", "filtergc", "Drawing", "getgenv", "getsenv", "getrenv", "getfenv", "setfenv",
-					"decompile", "saveinstance", "getrawmetatable", "setrawmetatable", "checkcaller", "cloneref", "clonefunction",
-					"iscclosure", "islclosure", "isexecutorclosure", "newcclosure", "getfunctionhash", "crypt", "writefile", "appendfile", "loadfile", "readfile", "listfiles",
-					"makefolder", "isfolder", "isfile", "delfile", "delfolder", "getcustomasset", "fireclickdetector", "firetouchinterest", "fireproximityprompt"
-				},
-				operators = {
-					"#", "+", "-", "*", "%", "/", "^", "=", "~", "=", "<", ">", ",", ".", "(", ")", "{", "}", "[", "]", ";", ":"
-				}
-			}
 
-			local colors = {
-				numbers = Color3.fromRGB(255, 198, 0),
-				boolean = Color3.fromRGB(255, 198, 0),
-				operator = Color3.fromRGB(204, 204, 204),
-				lua = Color3.fromRGB(132, 214, 247),
-				exploit = Color3.fromRGB(171, 84, 247),
-				rbx = Color3.fromRGB(248, 109, 124),
-				str = Color3.fromRGB(173, 241, 132),
-				comment = Color3.fromRGB(102, 102, 102),
-				null = Color3.fromRGB(255, 198, 0),
-				call = Color3.fromRGB(253, 251, 172),
-				self_call = Color3.fromRGB(253, 251, 172),
-				local_color = Color3.fromRGB(248, 109, 115),
-				function_color = Color3.fromRGB(248, 109, 115),
-				self_color = Color3.fromRGB(248, 109, 115),
-				local_property = Color3.fromRGB(97, 161, 241),
-			}
-
-			local function createKeywordSet(keywords)
-				local keywordSet = {}
-				for _, keyword in ipairs(keywords) do
-					keywordSet[keyword] = true
-				end
-				return keywordSet
-			end
-
-			local luaSet = createKeywordSet(keywords.lua)
-			local exploitSet = createKeywordSet(keywords.exploit)
-			local rbxSet = createKeywordSet(keywords.rbx)
-			local operatorsSet = createKeywordSet(keywords.operators)
-
-			local function getHighlight(tokens, index)
-				local token = tokens[index]
-
-				if colors[token .. "_color"] then
-					return colors[token .. "_color"]
-				end
-
-				if tonumber(token) then
-					return colors.numbers
-				elseif token == "nil" then
-					return colors.null
-				elseif token:sub(1, 2) == "--" then
-					return colors.comment
-				elseif operatorsSet[token] then
-					return colors.operator
-				elseif luaSet[token] then
-					return colors.rbx
-				elseif rbxSet[token] then
-					return colors.lua
-				elseif exploitSet[token] then
-					return colors.exploit
-				elseif token:sub(1, 1) == "\"" or token:sub(1, 1) == "\'" then
-					return colors.str
-				elseif token == "true" or token == "false" then
-					return colors.boolean
-				end
-
-				if tokens[index + 1] == "(" then
-					if tokens[index - 1] == ":" then
-						return colors.self_call
-					end
-
-					return colors.call
-				end
-
-				if tokens[index - 1] == "." then
-					if tokens[index - 2] == "Enum" then
-						return colors.rbx
-					end
-
-					return colors.local_property
-				end
-			end
-
-			function highlighter.run(source)
-				local tokens = {}
-				local currentToken = ""
-
-				local inString = false
-				local inComment = false
-				local commentPersist = false
-
-				for i = 1, #source do
-					local character = source:sub(i, i)
-
-					if inComment then
-						if character == "\n" and not commentPersist then
-							table.insert(tokens, currentToken)
-							table.insert(tokens, character)
-							currentToken = ""
-
-							inComment = false
-						elseif source:sub(i - 1, i) == "]]" and commentPersist then
-							currentToken ..= "]"
-
-							table.insert(tokens, currentToken)
-							currentToken = ""
-
-							inComment = false
-							commentPersist = false
-						else
-							currentToken = currentToken .. character
-						end
-					elseif inString then
-						if character == inString and source:sub(i-1, i-1) ~= "\\" or character == "\n" then
-							currentToken = currentToken .. character
-							inString = false
-						else
-							currentToken = currentToken .. character
-						end
-					else
-						if source:sub(i, i + 1) == "--" then
-							table.insert(tokens, currentToken)
-							currentToken = "-"
-							inComment = true
-							commentPersist = source:sub(i + 2, i + 3) == "[["
-						elseif character == "\"" or character == "\'" then
-							table.insert(tokens, currentToken)
-							currentToken = character
-							inString = character
-						elseif operatorsSet[character] then
-							table.insert(tokens, currentToken)
-							table.insert(tokens, character)
-							currentToken = ""
-						elseif character:match("[%w_]") then
-							currentToken = currentToken .. character
-						else
-							table.insert(tokens, currentToken)
-							table.insert(tokens, character)
-							currentToken = ""
-						end
-					end
-				end
-
-				table.insert(tokens, currentToken)
-
-				local highlighted = {}
-
-				for i, token in ipairs(tokens) do
-					local highlight = getHighlight(tokens, i)
-
-					if highlight then
-						local syntax = string.format("<font color = \"#%s\">%s</font>", highlight:ToHex(), token:gsub("<", "&lt;"):gsub(">", "&gt;"))
-
-						table.insert(highlighted, syntax)
-					else
-						table.insert(highlighted, token)
-					end
-				end
-
-				return table.concat(highlighted)
-			end
-
-			return highlighter
-		end;
-	};
 
 	Console.Init = function()
 		-- StarterGui.ScreenGui.ConsoleHandler
@@ -588,7 +392,7 @@ module.New = function()
 		local RunService = game:GetService("RunService")
 
 		local Console = ConsoleFrame
-		local SyntaxHighlightingModule = require(G2L["1c"].SyntaxHighlighter)
+		local Highlighter = require(script.Parent.Parent.Modules.Highlighter)
 		local OutputTextSize = Console.Output.OutputTextSize
 
 		local function Tween(obj, info, prop)
@@ -602,16 +406,16 @@ module.New = function()
 		-- MOUSE STUFFS
 
 		if CtrlScroll == true then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+			Environment.SetColor(Console.CtrlScroll, "BackgroundColor3", Environment.Settings.Theme.ListSelection)
 		elseif CtrlScroll == false then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+			Environment.SetColor(Console.CtrlScroll, "BackgroundColor3", Environment.Settings.Theme.Main5)
 		end
 		Console.CtrlScroll.MouseButton1Click:Connect(function()
 			CtrlScroll = not CtrlScroll
 			if CtrlScroll == true then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+				Environment.SetColor(Console.CtrlScroll, "BackgroundColor3", Environment.Settings.Theme.ListSelection)
 			elseif CtrlScroll == false then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+				Environment.SetColor(Console.CtrlScroll, "BackgroundColor3", Environment.Settings.Theme.Main5)
 			end
 		end)
 
@@ -632,17 +436,17 @@ module.New = function()
 		end)
 
 		if AutoScroll == true then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+			Environment.SetColor(Console.AutoScroll, "BackgroundColor3", Environment.Settings.Theme.ListSelection)
 		elseif AutoScroll == false then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+			Environment.SetColor(Console.AutoScroll, "BackgroundColor3", Environment.Settings.Theme.Main5)
 		end
 		Console.AutoScroll.MouseButton1Click:Connect(function()
 			AutoScroll = not AutoScroll
 			if AutoScroll == true then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+				Environment.SetColor(Console.AutoScroll, "BackgroundColor3", Environment.Settings.Theme.ListSelection)
 				Console.Output.CanvasPosition = Vector2.new(0, 9e9)
 			elseif AutoScroll == false then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+				Environment.SetColor(Console.AutoScroll, "BackgroundColor3", Environment.Settings.Theme.Main5)
 			end
 		end)
 
@@ -760,8 +564,7 @@ module.New = function()
 
 			local oneliner = string.gsub(Console.CommandLine.ScrollingFrame.TextBox.Text, "\n", "    ")
 			Console.CommandLine.ScrollingFrame.TextBox.Text = oneliner
-
-			Console.CommandLine.ScrollingFrame.Highlight.Text = SyntaxHighlightingModule.run(Console.CommandLine.ScrollingFrame.TextBox.Text)
+			Console.CommandLine.ScrollingFrame.Highlight.Text = Highlighter.run(Console.CommandLine.ScrollingFrame.TextBox.Text)
 		end)
 
 
@@ -770,13 +573,18 @@ module.New = function()
 			if enterPressed and Console.CommandLine.ScrollingFrame.TextBox.Text ~= "" then
 				local text = Console.CommandLine.ScrollingFrame.TextBox.Text
 				print("> "..text)
-				local f = loadstring(text)
-				setfenv(f,setmetatable({
-					API = Environment.PluginAPI,
-				},{
-					__index = getfenv()
-				}))
-				f()
+				local f,err = loadstring(text)
+				if f ~= nil then
+					setfenv(f,setmetatable({
+						API = Environment.PluginAPI,
+					},{
+						__index = getfenv()
+					}))
+					f()
+				else
+					error(err)
+				end
+
 			end
 		end)
 	end
@@ -784,4 +592,4 @@ module.New = function()
 	return Console
 end
 module.Init = module.New
-return module 
+return module
