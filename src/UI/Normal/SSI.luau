@@ -1,14 +1,13 @@
 -- Simple Save Instance
 local static = {}
 local funcs = {}
-local Enviorment = require(script.Parent.Parent.Parent.Modules.Enviorment)()
+local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 local Window = require(script.Parent.Window)
 local Button = require(script.Parent.Parent.Base.Button)
 local Label = require(script.Parent.Parent.Base.Label)
 local TextBox = require(script.Parent.Parent.Base.ViewportTextBox)
 local Signal = require(script.Parent.Parent.Parent.Modules.Signal)
 local Functions = require(script.Parent.Parent.Parent.Modules.Functions)
---local Functions = require(script.Parent.Parent.Parent.Modules.Functions)
 local mt = {__index = funcs}
 funcs.SetText = function(self,text)
 	self.GuiElems.TextBox:SetText(text)
