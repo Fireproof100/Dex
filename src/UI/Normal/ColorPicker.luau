@@ -2,6 +2,9 @@
 local Signal = require(script.Parent.Parent.Parent.Modules.Signal)
 local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 local Window = require(script.Parent.Window)
+local toHSV = function(...)
+	return Color3.new(0,0,0):ToHSV(...)
+end
 local function new()
 	local newMt = setmetatable({}, {})
 
@@ -9,7 +12,7 @@ local function new()
 	newMt.OnCancel = Signal.new()
 	newMt.OnPreview = Signal.new()
 
-	local guiContents = create({
+	local guiContents = Environment.create({
 		{
 			1,
 			"Frame",
@@ -46,7 +49,7 @@ local function new()
 				Position = UDim2.new(0, 0, 0, -5),
 				Size = UDim2.new(1, 0, 0, 26),
 				Text = "Basic Colors",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -76,7 +79,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -124,7 +127,7 @@ local function new()
 			9,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 8 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -135,7 +138,7 @@ local function new()
 			10,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 8 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -146,7 +149,7 @@ local function new()
 			11,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 8 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -184,7 +187,7 @@ local function new()
 			14,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 13 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -195,7 +198,7 @@ local function new()
 			15,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 13 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -206,7 +209,7 @@ local function new()
 			16,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 13 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -225,7 +228,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Blue:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -234,7 +237,7 @@ local function new()
 			18,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Environment.Settings.Theme.Outline2,
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				Name = "ColorSpaceFrame",
@@ -247,7 +250,7 @@ local function new()
 			19,
 			"ImageLabel",
 			{
-				BackgroundColor3 = Color3.new(1, 1, 1),
+				BackgroundColor3 = Environment.Settings.Theme.Text,
 				BorderColor3 = Environment.Settings.Theme.Highlight4,
 				BorderSizePixel = 0,
 				Image = "rbxassetid://1072518406",
@@ -317,7 +320,7 @@ local function new()
 				Parent = { 23 },
 				Size = UDim2.new(1, 0, 0, 20),
 				Text = "Custom Colors (RC = Set)",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -347,7 +350,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -395,7 +398,7 @@ local function new()
 			30,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 29 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -406,7 +409,7 @@ local function new()
 			31,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 29 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -417,7 +420,7 @@ local function new()
 			32,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 29 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -455,7 +458,7 @@ local function new()
 			35,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 34 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -466,7 +469,7 @@ local function new()
 			36,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 34 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -477,7 +480,7 @@ local function new()
 			37,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 34 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -496,7 +499,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Green:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -526,7 +529,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -574,7 +577,7 @@ local function new()
 			44,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 43 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -585,7 +588,7 @@ local function new()
 			45,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 43 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -596,7 +599,7 @@ local function new()
 			46,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 43 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -634,7 +637,7 @@ local function new()
 			49,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 48 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -645,7 +648,7 @@ local function new()
 			50,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 48 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -656,7 +659,7 @@ local function new()
 			51,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 48 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -675,7 +678,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Hue:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -684,8 +687,8 @@ local function new()
 			53,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Environment.Settings.Theme.Text,
+				BorderColor3 = Environment.Settings.Theme.Outline2,
 				Name = "Preview",
 				Parent = { 1 },
 				Position = UDim2.new(1, -260, 0, 211),
@@ -717,7 +720,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -765,7 +768,7 @@ local function new()
 			59,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 58 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -776,7 +779,7 @@ local function new()
 			60,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 58 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -787,7 +790,7 @@ local function new()
 			61,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 58 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -825,7 +828,7 @@ local function new()
 			64,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 63 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -836,7 +839,7 @@ local function new()
 			65,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 63 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -847,7 +850,7 @@ local function new()
 			66,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 63 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -866,7 +869,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Red:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -896,7 +899,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -944,7 +947,7 @@ local function new()
 			73,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 72 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -955,7 +958,7 @@ local function new()
 			74,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 72 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -966,7 +969,7 @@ local function new()
 			75,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 72 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -1004,7 +1007,7 @@ local function new()
 			78,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 77 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -1015,7 +1018,7 @@ local function new()
 			79,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 77 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -1026,7 +1029,7 @@ local function new()
 			80,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 77 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -1045,7 +1048,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Sat:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -1054,8 +1057,8 @@ local function new()
 			82,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14901961386204, 0.14901961386204, 0.14901961386204),
-				BorderColor3 = Color3.new(0.12549020349979, 0.12549020349979, 0.12549020349979),
+				BackgroundColor3 = Environment.Settings.Theme.TextBox,
+				BorderColor3 = Environment.Settings.Theme.Menu,
 				Name = "Val",
 				Parent = { 1 },
 				Position = UDim2.new(1, -180, 0, 255),
@@ -1066,16 +1069,16 @@ local function new()
 			83,
 			"TextBox",
 			{
-				BackgroundColor3 = Color3.new(0.25098040699959, 0.25098040699959, 0.25098040699959),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight3,
 				BackgroundTransparency = 1,
-				BorderColor3 = Color3.new(0.37647062540054, 0.37647062540054, 0.37647062540054),
+				BorderColor3 = Environment.Settings.Theme.Highlight4,
 				Font = 3,
 				Name = "Input",
 				Parent = { 82 },
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 50, 0, 16),
 				Text = "255",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -1123,7 +1126,7 @@ local function new()
 			87,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 86 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -1134,7 +1137,7 @@ local function new()
 			88,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 86 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -1145,7 +1148,7 @@ local function new()
 			89,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 86 },
 				Position = UDim2.new(0, 6, 0, 5),
@@ -1183,7 +1186,7 @@ local function new()
 			92,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 91 },
 				Position = UDim2.new(0, 8, 0, 5),
@@ -1194,7 +1197,7 @@ local function new()
 			93,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 91 },
 				Position = UDim2.new(0, 7, 0, 4),
@@ -1205,7 +1208,7 @@ local function new()
 			94,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 91 },
 				Position = UDim2.new(0, 6, 0, 3),
@@ -1224,7 +1227,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Val:",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -1234,15 +1237,15 @@ local function new()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2352941185236, 0.2352941185236, 0.2352941185236),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Environment.Settings.Theme.Button,
+				BorderColor3 = Environment.Settings.Theme.Outline2,
 				Font = 3,
 				Name = "Cancel",
 				Parent = { 1 },
 				Position = UDim2.new(1, -105, 1, -28),
 				Size = UDim2.new(0, 100, 0, 25),
 				Text = "Cancel",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 			},
 		},
@@ -1251,15 +1254,15 @@ local function new()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2352941185236, 0.2352941185236, 0.2352941185236),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Environment.Settings.Theme.Button,
+				BorderColor3 = Environment.Settings.Theme.Outline2,
 				Font = 3,
 				Name = "Ok",
 				Parent = { 1 },
 				Position = UDim2.new(1, -210, 1, -28),
 				Size = UDim2.new(0, 100, 0, 25),
 				Text = "OK",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 			},
 		},
@@ -1267,8 +1270,8 @@ local function new()
 			98,
 			"ImageLabel",
 			{
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Environment.Settings.Theme.Text,
+				BorderColor3 = Environment.Settings.Theme.Outline2,
 				Image = "rbxassetid://1072518502",
 				Name = "ColorStrip",
 				Parent = { 1 },
@@ -1280,7 +1283,7 @@ local function new()
 			99,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.3137255012989, 0.3137255012989, 0.3137255012989),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight2,
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				Name = "ArrowFrame",
@@ -1688,7 +1691,7 @@ local function new()
 		if num then
 			red = math.clamp(math.floor(num), 0, 255) / 255
 			local newColor = Color3.new(red, green, blue)
-			hue, sat, val = Color3.toHSV(newColor)
+			hue, sat, val = toHSV(newColor)
 			redInput.Text = tostring(red * 255)
 			updateColor(2)
 		end
@@ -1703,7 +1706,7 @@ local function new()
 		if num then
 			green = math.clamp(math.floor(num), 0, 255) / 255
 			local newColor = Color3.new(red, green, blue)
-			hue, sat, val = Color3.toHSV(newColor)
+			hue, sat, val = toHSV(newColor)
 			greenInput.Text = tostring(green * 255)
 			updateColor(2)
 		end
@@ -1718,7 +1721,7 @@ local function new()
 		if num then
 			blue = math.clamp(math.floor(num), 0, 255) / 255
 			local newColor = Color3.new(red, green, blue)
-			hue, sat, val = Color3.toHSV(newColor)
+			hue, sat, val = toHSV(newColor)
 			blueInput.Text = tostring(blue * 255)
 			updateColor(2)
 		end
@@ -1731,7 +1734,7 @@ local function new()
 	local colorChoice = Instance.new("TextButton")
 	colorChoice.Name = "Choice"
 	colorChoice.Size = UDim2.new(0, 25, 0, 18)
-	colorChoice.BorderColor3 = Color3.fromRGB(55, 55, 55)
+	Environment.SetColor(colorChoice, "BorderColor3", Environment.Settings.Theme.Outline2)
 	colorChoice.Text = ""
 	colorChoice.AutoButtonColor = false
 
@@ -1745,7 +1748,7 @@ local function new()
 		newColor.MouseButton1Click:Connect(function()
 			red, green, blue = v.r, v.g, v.b
 			local newColor = Color3.new(red, green, blue)
-			hue, sat, val = Color3.toHSV(newColor)
+			hue, sat, val = toHSV(newColor)
 			updateColor()
 		end)
 
@@ -1768,7 +1771,7 @@ local function new()
 		newColor.MouseButton1Click:Connect(function()
 			local curColor = customColors[i] or Color3.new(0, 0, 0)
 			red, green, blue = curColor.r, curColor.g, curColor.b
-			hue, sat, val = Color3.toHSV(curColor)
+			hue, sat, val = toHSV(curColor)
 			updateColor()
 		end)
 
@@ -1819,7 +1822,7 @@ local function new()
 
 	newMt.SetColor = function(self, color)
 		red, green, blue = color.r, color.g, color.b
-		hue, sat, val = Color3.toHSV(color)
+		hue, sat, val = toHSV(color)
 		updateColor()
 	end
 
