@@ -4,6 +4,7 @@ local function load(Environment)
 	local loadstring = IsStudio and require(workspace.vLuau) or loadstring_roblox
 	local module = {}
 	local nil_instances = {Instance.new("Part"),Instance.new("LocalScript"),Instance.new("RemoteEvent")}
+	local request = request
 	module.Support = {}
 	module.Messages = {
 
@@ -28,18 +29,6 @@ local function load(Environment)
 			local scr : Instance | nil = rawget(caller,"script"); 
 			return scr
 		end,
-		hookfunction = function(func,hook)
-			return func
-		end,
-		isfunctionhooked = function(func)
-			return false
-		end,
-		restorefunction = function()
-			
-		end,
-		getscriptbytecode = function()
-			return ""
-		end,
 		cloneref = function(...)
 			return (...)
 		end,
@@ -48,12 +37,6 @@ local function load(Environment)
 		end,
 		protectgui = function(gui)
 			gui.Parent = script.Parent.Parent
-		end,
-		getnilinstances = function()
-			if IsStudio then
-				return nil_instances
-			end
-			return {}
 		end,
 		HttpGet = function(...)
 			local s,res = pcall(function(...)
@@ -68,7 +51,30 @@ local function load(Environment)
 			if s2 then
 				return res2
 			end
-			return ""
+			if Environment.IsStudio then
+				return game.ReplicatedStorage.Http_Get:InvokeServer(...)
+			else
+				return ""
+			end
+		end,
+		request = function(...)
+			local s,res = pcall(function(...)
+				return request(...)
+			end)
+			if s then
+				return res
+			end
+			local s2,res2 = pcall(function(...)
+				return Environment.HttpService:RequestAsync(...)
+			end,...)
+			if s2 then
+				return res2
+			end
+			if Environment.IsStudio then
+				return game.ReplicatedStorage.Request:InvokeServer(...)
+			else
+				error("Unable to perform http request")
+			end
 		end,
 		saveinstance = function(...)
 			local s,r = pcall(function(...)
@@ -98,35 +104,6 @@ local function load(Environment)
 				return "-- Missing function 'decompile'"
 			end
 		end,
-		hookmetamethod = function(object,method,hook)
-			if method == "__index" then
-				local _, Metamethod = xpcall(function()
-					return object[tostring(math.random())]
-				end, function(err)
-					return debug.info(2, "f")
-				end)
-
-				return Metamethod
-			elseif method == "__newindex" then
-				local _, Metamethod = xpcall(function()
-					object[tostring(math.random())] = true
-				end, function(err)
-					return debug.info(2, "f")
-				end)
-
-				return Metamethod
-			elseif method == "__namecall" then
-				local _, Metamethod = xpcall(function()
-					object:namecall()
-				end, function(err)
-					return debug.info(2, "f")
-				end)
-
-				return Metamethod
-			end
-
-			return nil
-		end,
 		gethiddenproperty = function(obj,name)
 			local s,res = pcall(function()
 				return Environment.services.UGCValidationService:GetPropertyValue(obj,name)
@@ -150,34 +127,11 @@ local function load(Environment)
 			return _G
 		end,
 		loadstring = loadstring,
-		["debug.getupvalue"] = function()
-			return nil
-		end,
-		["debug.getupvalues"] = function()
-			return {}
-		end,
-		["debug.setupvalue"] = function()
-			return nil
-		end,
-		["debug.getproto"] = function(func,index,active)
-			if active then
-				return {func}
-			else
-				return func
-			end
-		end,
-		["debug.getprotos"] = function()
-			return {}
-		end,
-		["debug.getconstant"] = function()
-			return nil
-		end,
-		["debug.getconstants"] = function()
-			return {}
-		end,
-		["debug.setconstant"] = function()
-			return nil
-		end,
+		base64Encode = function(input: string): string
+			local inputBuffer = buffer.fromstring(input)
+			local encodedBuffer = Environment.EncodingService:Base64Encode(inputBuffer)
+			return buffer.tostring(encodedBuffer)
+		end
 	}
 	local TEST_EXISTENCE_ONLY = function(v)
 		assert(v,"Function does not exist")
@@ -205,6 +159,8 @@ local function load(Environment)
 	end
 
 	-- Closure
+	Test("getexecutorname",getexecutorname,TEST_EXISTENCE_ONLY)
+	Test("identifyexecutor",identifyexecutor,TEST_EXISTENCE_ONLY)
 	Test("newcclosure",newcclosure,function(v)
 		local upvalue  = 0
 		local closure = newcclosure(function(a,b)
@@ -539,6 +495,19 @@ local function load(Environment)
 	Add("getloadedmodules")
 	Add("cloneref")
 	Add("setclipboard")
+	module.request = request or module.Fallbacks.request
+	module.edecompile = module.decompile :: (LuaSourceContainer) -> string
+	module.identifyexecutor = nil
+	module.getexecutorname = nil
+	if module.getexecutorname == nil and module.identifyexecutor == nil then
+		module.getexecutorname = function() return "???" end
+		module.identifyexecutor = function() return "???" end
+	elseif module.getexecutorname == nil then
+		module.getexecutorname = module.identifyexecutor :: () -> string
+	elseif module.identifyexecutor == nil then
+		module.identifyexecutor = module.getexecutorname :: () -> string
+	end
+	
 	return module
 end
 return load
