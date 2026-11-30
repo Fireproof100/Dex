@@ -81,8 +81,8 @@ local function new()
 	button.AutoButtonColor = false
 	button.Text = ""
 	button.Size = UDim2.new(0, 100, 0, 20)
-	button.BackgroundColor3 = Environment.Settings.Theme.TextBox
-	button.BorderColor3 = Environment.Settings.Theme.Outline3
+	Environment.SetColor(button,"BackgroundColor3",Environment.Settings.Theme.TextBox)
+	Environment.SetColor(button,"BorderColor3",Environment.Settings.Theme.Outline3)
 	button.Name = "DropDown"
 	local label = require(script.Parent.Parent.Base.Label).new()
 	label.Position = UDim2.new(0, 2, 0, 0)
@@ -90,7 +90,7 @@ local function new()
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = button
 
-	local arrow = create({
+	local arrow = Environment.create({
 		{
 			1,
 			"Frame",
@@ -105,7 +105,7 @@ local function new()
 			2,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.fromRGB(220, 220, 220),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 1 },
 				Position = UDim2.new(0, 8, 0, 9),
@@ -116,7 +116,7 @@ local function new()
 			3,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.fromRGB(220, 220, 220),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 1 },
 				Position = UDim2.new(0, 7, 0, 8),
@@ -127,7 +127,7 @@ local function new()
 			4,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.fromRGB(220, 220, 220),
+				BackgroundColor3 = Environment.Settings.Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 1 },
 				Position = UDim2.new(0, 6, 0, 7),
@@ -138,7 +138,7 @@ local function new()
 	arrow.Parent = button
 	local obj = setmetatable(funcs, {})
 	obj.Gui = button
-	obj.Anim = Lib.ButtonAnim(
+	obj.Anim = Environment.ButtonAnim(
 		button,
 		{ Mode = 2, StartColor = Environment.Settings.Theme.TextBox, LerpTo = Environment.Settings.Theme.Button, LerpDelta = 0.15 }
 	)
