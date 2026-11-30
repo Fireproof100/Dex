@@ -4,18 +4,20 @@ local Window = require(script.Parent.Window)
 local ColorPicker = require(script.Parent.ColorPicker)
 -- TODO: Convert to newer class model
 local function new()
+	local Theme = Environment.Settings.Theme
+
 	local newMt = setmetatable({}, {})
 	newMt.OnSelect = Signal.new()
 	newMt.OnCancel = Signal.new()
 	newMt.OnPreview = Signal.new()
 	newMt.OnPickColor = Signal.new()
 
-	local guiContents = create({
+	local guiContents = Environment.create({
 		{
 			1,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.17647059261799, 0.17647059261799, 0.17647059261799),
+				BackgroundColor3 = Theme.Main2,
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				Name = "Content",
@@ -27,8 +29,8 @@ local function new()
 			2,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.17647059261799, 0.17647059261799, 0.17647059261799),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Theme.Main2,
+				BorderColor3 = Theme.Outline2,
 				Name = "ColorLine",
 				Parent = { 1 },
 				Position = UDim2.new(0, 10, 0, 5),
@@ -77,8 +79,8 @@ local function new()
 			7,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14901961386204, 0.14901961386204, 0.14901961386204),
-				BorderColor3 = Color3.new(0.12549020349979, 0.12549020349979, 0.12549020349979),
+				BackgroundColor3 = Theme.TextBox,
+				BorderColor3 = Theme.Outline3,
 				Name = "Time",
 				Parent = { 1 },
 				Position = UDim2.new(0, 40, 0, 95),
@@ -89,9 +91,9 @@ local function new()
 			8,
 			"TextBox",
 			{
-				BackgroundColor3 = Color3.new(0.25098040699959, 0.25098040699959, 0.25098040699959),
+				BackgroundColor3 = Theme.TextBox,
 				BackgroundTransparency = 1,
-				BorderColor3 = Color3.new(0.37647062540054, 0.37647062540054, 0.37647062540054),
+				BorderColor3 = Theme.Outline3,
 				ClipsDescendants = true,
 				Font = 3,
 				Name = "Input",
@@ -99,7 +101,7 @@ local function new()
 				Position = UDim2.new(0, 2, 0, 0),
 				Size = UDim2.new(0, 98, 0, 20),
 				Text = "0",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -116,7 +118,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Time",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -126,7 +128,7 @@ local function new()
 			"Frame",
 			{
 				BackgroundColor3 = Color3.new(1, 1, 1),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BorderColor3 = Theme.Outline2,
 				Name = "ColorBox",
 				Parent = { 1 },
 				Position = UDim2.new(0, 220, 0, 95),
@@ -145,7 +147,7 @@ local function new()
 				Position = UDim2.new(0, -40, 0, 0),
 				Size = UDim2.new(0, 34, 1, 0),
 				Text = "Color",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 				TextXAlignment = 1,
 			},
@@ -155,8 +157,8 @@ local function new()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2352941185236, 0.2352941185236, 0.2352941185236),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Theme.Button,
+				BorderColor3 = Theme.Outline2,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "Close",
@@ -164,7 +166,7 @@ local function new()
 				Position = UDim2.new(1, -90, 0, 95),
 				Size = UDim2.new(0, 80, 0, 20),
 				Text = "Close",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -173,8 +175,8 @@ local function new()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2352941185236, 0.2352941185236, 0.2352941185236),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Theme.Button,
+				BorderColor3 = Theme.Outline2,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "Reset",
@@ -182,7 +184,7 @@ local function new()
 				Position = UDim2.new(1, -180, 0, 95),
 				Size = UDim2.new(0, 80, 0, 20),
 				Text = "Reset",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -191,8 +193,8 @@ local function new()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2352941185236, 0.2352941185236, 0.2352941185236),
-				BorderColor3 = Color3.new(0.21568627655506, 0.21568627655506, 0.21568627655506),
+				BackgroundColor3 = Theme.Button,
+				BorderColor3 = Theme.Outline2,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "Delete",
@@ -200,7 +202,7 @@ local function new()
 				Position = UDim2.new(0, 280, 0, 95),
 				Size = UDim2.new(0, 80, 0, 20),
 				Text = "Delete",
-				TextColor3 = Color3.new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -219,7 +221,7 @@ local function new()
 			16,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 15 },
 				Position = UDim2.new(0, 8, 0, 3),
@@ -230,7 +232,7 @@ local function new()
 			17,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 15 },
 				Position = UDim2.new(0, 7, 0, 5),
@@ -241,7 +243,7 @@ local function new()
 			18,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 15 },
 				Position = UDim2.new(0, 6, 0, 7),
@@ -252,7 +254,7 @@ local function new()
 			19,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 15 },
 				Position = UDim2.new(0, 5, 0, 9),
@@ -263,7 +265,7 @@ local function new()
 			20,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.86274510622025, 0.86274510622025, 0.86274510622025),
+				BackgroundColor3 = Theme.Highlight6,
 				BorderSizePixel = 0,
 				Parent = { 15 },
 				Position = UDim2.new(0, 4, 0, 11),
@@ -447,14 +449,29 @@ local function new()
 	newMt.SetSequence = loadSequence
 
 	local function buttonAnimations(button, inverse)
+		local hovering = false
 		button.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement then
-				button.BackgroundTransparency = (inverse and 0.5 or 0.4)
+				hovering = true
+				if inverse then
+					button.BackgroundTransparency = 0.5
+				else
+					Environment.SetColor(button, "BackgroundColor3", Theme.ButtonHover)
+				end
+			elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not inverse then
+				Environment.SetColor(button, "BackgroundColor3", Theme.ButtonPress)
 			end
 		end)
 		button.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement then
-				button.BackgroundTransparency = (inverse and 1 or 0)
+				hovering = false
+				if inverse then
+					button.BackgroundTransparency = 1
+				else
+					Environment.SetColor(button, "BackgroundColor3", Theme.Button)
+				end
+			elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not inverse then
+				Environment.SetColor(button, "BackgroundColor3", hovering and Theme.ButtonHover or Theme.Button)
 			end
 		end)
 	end
@@ -509,7 +526,7 @@ local function new()
 		if input.UserInputType == Enum.UserInputType.MouseMovement then
 			local inArrow = false
 			for i, v in colors do
-				if Lib.CheckMouseInGui(v[3]) then
+				if Environment.CheckMouseInGui(v[3]) then
 					inArrow = v[3]
 				end
 			end
