@@ -52,4 +52,4 @@ API.Apps.Explorer.ViewObject(game.Players.LocalPlayer)
 ```
 
 # Credits
-This repository is based [Chillz's Dex++](https://github.com/AZYsGithub/DexPlusPlus), [Moon's Dex](https://github.com/LorekeeperZinnia/Dex) and [Paficent's Dex](https://github.com/Paficent/Dex) 
+This repository is based on [Chillz's Dex++](https://github.com/AZYsGithub/DexPlusPlus), [Moon's Dex](https://github.com/LorekeeperZinnia/Dex) and [Paficent's Dex](https://github.com/Paficent/Dex) 
