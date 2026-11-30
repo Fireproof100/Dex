@@ -408,18 +408,18 @@ local function setupMouseSelection(obj)
 end
 
 local function makeFrame(obj)
-	local frame = create({
+	local frame = Environment.create({
 		{
 			1,
 			"Frame",
 			{
-				BackgroundColor3 = Environment.Settings.Theme.ButtonPress,
 				BorderSizePixel = 0,
 				Position = UDim2.new(0.5, -300, 0.5, -200),
 				Size = UDim2.new(0, 600, 0, 400),
 			},
 		},
 	})
+	Environment.SetColor(frame,"BackgroundColor3",Environment.Settings.Theme.ButtonPress)
 	local elems = {}
 
 	local linesFrame = Instance.new("Frame")
@@ -441,7 +441,7 @@ local function makeFrame(obj)
 
 	local cursor = Instance.new("Frame")
 	cursor.Name = "Cursor"
-	cursor.BackgroundColor3 = Environment.Settings.Theme.Highlight6
+	Environment.SetColor(frame,"BackgroundColor3",Environment.Settings.Theme.Highlight6)
 	cursor.BorderSizePixel = 0
 	cursor.Parent = frame
 
@@ -472,7 +472,7 @@ local function makeFrame(obj)
 			1,
 			"Frame",
 			{
-				BackgroundColor3 = Environment.Settings.Theme.ButtonPress,
+				--BackgroundColor3 = Environment.Settings.Theme.ButtonPress,
 				BorderSizePixel = 0,
 				Name = "ScrollCorner",
 				Position = UDim2.new(1, -16, 1, -16),
@@ -481,7 +481,7 @@ local function makeFrame(obj)
 			},
 		},
 	})
-
+	Environment.SetColor(elems.ScrollCorner,"BackgroundColor3",Environment.Settings.Theme.ButtonPress)
 	elems.ScrollCorner.Parent = frame
 	linesFrame.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -554,6 +554,9 @@ funcs.SetCopyableSelection = function(self)
 	editBox.CursorPosition = #editBox.Text + 1
 	editBox:CaptureFocus()
 	editBox.FocusLost:Once(function(_,inputobject)
+		if inputobject == nil then
+			return
+		end
 		if inputobject.KeyCode == Enum.KeyCode.Escape then
 			self:ResetSelection()
 			editBox.Text = ""
@@ -568,6 +571,64 @@ funcs.ConnectEditBoxEvent = function(self)
 		self.EditBoxEvent:Disconnect()
 	end
 	local editBox = self.GuiElems.EditBox
+	local function isWhitespaceChar(ch)
+		return ch == tabSub or ch:match("%s") ~= nil
+	end
+
+	local function isCtrlDown()
+		return UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+			or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+	end
+
+	local function getLeftTokenStart(line, cursorX)
+		local idx = cursorX
+		while idx > 0 and isWhitespaceChar(line:sub(idx, idx)) do
+			idx = idx - 1
+		end
+
+		if idx > 0 then
+			local ch = line:sub(idx, idx)
+			if ch:match("[%w_]") then
+				while idx > 0 and line:sub(idx, idx):match("[%w_]") do
+					idx = idx - 1
+				end
+			elseif ch:match("[%[%]%(%){}%'%\";,%`]") then
+				idx = idx - 1
+			else
+				while idx > 0 and line:sub(idx, idx) == ch do
+					idx = idx - 1
+				end
+			end
+		end
+
+		return idx
+	end
+
+	local function getRightTokenEnd(line, cursorX)
+		local len = #line
+		local idx = cursorX + 1
+
+		while idx <= len and isWhitespaceChar(line:sub(idx, idx)) do
+			idx = idx + 1
+		end
+
+		if idx <= len then
+			local ch = line:sub(idx, idx)
+			if ch:match("[%w_]") then
+				while idx <= len and line:sub(idx, idx):match("[%w_]") do
+					idx = idx + 1
+				end
+			elseif ch:match("[%[%]%(%){}%'%\";,%`]") then
+				idx = idx + 1
+			else
+				while idx <= len and line:sub(idx, idx) == ch do
+					idx = idx + 1
+				end
+			end
+		end
+
+		return idx - 1
+	end
 	self.EditBoxEvent = UserInputService.InputBegan:Connect(function(input)
 		if input.UserInputType ~= Enum.UserInputType.Keyboard then
 			return
@@ -624,13 +685,23 @@ funcs.ConnectEditBoxEvent = function(self)
 					return
 				end
 				local line = self.Lines[self.CursorY + 1] or ""
-				self.CursorX = self.CursorX
-				- 1
-				- (line:sub(self.CursorX - 3, self.CursorX) == tabReplacement and 3 or 0)
-				if self.CursorX < 0 then
-					self.CursorY = self.CursorY - 1
-					local line2 = self.Lines[self.CursorY + 1] or ""
-					self.CursorX = #line2
+				if isCtrlDown() then
+					if self.CursorX == 0 then
+						self.CursorY = self.CursorY - 1
+						local line2 = self.Lines[self.CursorY + 1] or ""
+						self.CursorX = #line2
+					else
+						self.CursorX = getLeftTokenStart(line, self.CursorX)
+					end
+				else
+					self.CursorX = self.CursorX
+					- 1
+					- (line:sub(self.CursorX - 3, self.CursorX) == tabReplacement and 3 or 0)
+					if self.CursorX < 0 then
+						self.CursorY = self.CursorY - 1
+						local line2 = self.Lines[self.CursorY + 1] or ""
+						self.CursorX = #line2
+					end
 				end
 				self.FloatCursorX = self.CursorX
 				self:UpdateCursor()
@@ -650,12 +721,21 @@ funcs.ConnectEditBoxEvent = function(self)
 					return
 				end
 				local line = self.Lines[self.CursorY + 1] or ""
-				self.CursorX = self.CursorX
-					+ 1
-					+ (line:sub(self.CursorX + 1, self.CursorX + 4) == tabReplacement and 3 or 0)
-				if self.CursorX > #line then
-					self.CursorY = self.CursorY + 1
-					self.CursorX = 0
+				if isCtrlDown() then
+					if self.CursorX >= #line then
+						self.CursorY = self.CursorY + 1
+						self.CursorX = 0
+					else
+						self.CursorX = getRightTokenEnd(line, self.CursorX)
+					end
+				else
+					self.CursorX = self.CursorX
+						+ 1
+						+ (line:sub(self.CursorX + 1, self.CursorX + 4) == tabReplacement and 3 or 0)
+					if self.CursorX > #line then
+						self.CursorY = self.CursorY + 1
+						self.CursorX = 0
+					end
 				end
 				self.FloatCursorX = self.CursorX
 				self:UpdateCursor()
@@ -665,31 +745,34 @@ funcs.ConnectEditBoxEvent = function(self)
 		elseif keycode == keycodes.Backspace then
 			setupMove(keycodes.Backspace, function()
 				local startRange, endRange
-				self:SaveSnapshot()
 				if self:IsValidRange() then
+					self:SaveSnapshot()
 					startRange = self.SelectionRange[1]
 					endRange = self.SelectionRange[2]
 				else
-					endRange = { self.CursorX, self.CursorY }
-				end
-
-				if not startRange then
-					local line = self.Lines[self.CursorY + 1] or ""
-					self.CursorX = self.CursorX
-					- 1
-					- (line:sub(self.CursorX - 3, self.CursorX) == tabReplacement and 3 or 0)
-					if self.CursorX < 0 then
-						self.CursorY = self.CursorY - 1
-						local line2 = self.Lines[self.CursorY + 1] or ""
-						self.CursorX = #line2
+					if self.CursorX == 0 and self.CursorY == 0 then
+						return
 					end
-					self.FloatCursorX = self.CursorX
-					self:UpdateCursor()
+					self:SaveSnapshot()
+					endRange = { self.CursorX, self.CursorY }
 
-					startRange = startRange or { self.CursorX, self.CursorY }
+					if self.CursorX == 0 then
+						local prevLine = self.Lines[self.CursorY] or ""
+						startRange = { #prevLine, self.CursorY - 1 }
+					elseif isCtrlDown() then
+						local line = self.Lines[self.CursorY + 1] or ""
+						startRange = { getLeftTokenStart(line, self.CursorX), self.CursorY }
+					else
+						local line = self.Lines[self.CursorY + 1] or ""
+						local newX = self.CursorX
+						- 1
+						- (line:sub(self.CursorX - 3, self.CursorX) == tabReplacement and 3 or 0)
+						startRange = { newX, self.CursorY }
+					end
 				end
 
 				self:DeleteRange({ startRange, endRange }, false, true)
+				self.FloatCursorX = self.CursorX
 				self:ResetSelection(true)
 				self:JumpToCursor()
 			end)
@@ -697,32 +780,34 @@ funcs.ConnectEditBoxEvent = function(self)
 			setupMove(keycodes.Delete, function()
 				local startRange, endRange
 				if self:IsValidRange() then
+					self:SaveSnapshot()
 					startRange = self.SelectionRange[1]
 					endRange = self.SelectionRange[2]
 				else
-					startRange = { self.CursorX, self.CursorY }
-				end
-
-				if not endRange then
 					local line = self.Lines[self.CursorY + 1] or ""
-					local endCursorX = self.CursorX
-						+ 1
-						+ (line:sub(self.CursorX + 1, self.CursorX + 4) == tabReplacement and 3 or 0)
-					local endCursorY = self.CursorY
-					if endCursorX > #line then
-						endCursorY = endCursorY + 1
-						endCursorX = 0
+					if self.CursorX >= #line and self.CursorY >= #self.Lines - 1 then
+						return
 					end
-					self:UpdateCursor()
+					self:SaveSnapshot()
+					startRange = { self.CursorX, self.CursorY }
 
-					endRange = endRange or { endCursorX, endCursorY }
+					if self.CursorX >= #line then
+						endRange = { 0, self.CursorY + 1 }
+					elseif isCtrlDown() then
+						endRange = { getRightTokenEnd(line, self.CursorX), self.CursorY }
+					else
+						local endCursorX = self.CursorX
+							+ 1
+							+ (line:sub(self.CursorX + 1, self.CursorX + 4) == tabReplacement and 3 or 0)
+						endRange = { endCursorX, self.CursorY }
+					end
 				end
 
 				self:DeleteRange({ startRange, endRange }, false, true)
+				self.FloatCursorX = self.CursorX
 				self:ResetSelection(true)
 				self:JumpToCursor()
 			end)
-		
 		elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
 			if keycode == keycodes.A then
 				self.SelectionRange = { { 0, 0 }, { #self.Lines[#self.Lines], #self.Lines - 1 } }
@@ -834,7 +919,7 @@ funcs.AppendText = function(self, text)
 	self:DeleteRange(nil, true, true)
 	local lines, cursorX, cursorY = self.Lines, self.CursorX, self.CursorY
 	self:SaveSnapshot()
-	
+
 	local line = lines[cursorY + 1]
 	local before = line:sub(1, cursorX)
 	local after = line:sub(cursorX + 1)
@@ -863,10 +948,10 @@ funcs.AppendText = function(self, text)
 		cursorX = 0
 	end
 
-	self:ProcessTextChange()
 	self.CursorX = cursorX + #textLines[#textLines]
 	self.CursorY = cursorY + #textLines - 1
-	self:UpdateCursor()
+	self.FloatCursorX = self.CursorX
+	self:ProcessTextChange()
 end
 
 funcs.ScrollDelta = function(self, x, y)
@@ -1303,7 +1388,7 @@ funcs.Refresh = function(self)
 			local selectionHighlight = Instance.new("Frame")
 			selectionHighlight.Name = "SelectionHighlight"
 			selectionHighlight.BorderSizePixel = 0
-			selectionHighlight.BackgroundColor3 = Environment.Settings.Theme.Syntax.SelectionBack
+			Environment.SetColor(selectionHighlight,"BackgroundColor3",Environment.Settings.Theme.Syntax.SelectionBack)
 			selectionHighlight.Parent = lineFrame
 
 			local label = Instance.new("TextLabel")
@@ -1314,7 +1399,7 @@ funcs.Refresh = function(self)
 			label.Size = UDim2.new(1, 0, 0, self.FontSize)
 			label.RichText = true
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = self.Colors.Text
+			Environment.SetColor(label,"TextColor3",self.Colors.Text)
 			label.ZIndex = 2
 			label.Parent = lineFrame
 
@@ -1399,7 +1484,11 @@ funcs.Refresh = function(self)
 		end
 
 		if self.Lines[relaY] then
-			lineNumberStr = lineNumberStr .. (relaY == self.CursorY and ("<b>" .. relaY .. "</b>\n") or relaY .. "\n")
+			local cursorhere = relaY == self.CursorY + 1 
+			lineNumberStr = lineNumberStr .. (cursorhere and ("<b>" .. relaY .. "</b>\n") or relaY .. "\n")
+			lineFrame.BackgroundTransparency = cursorhere and 0.8 or 1
+		else
+			lineFrame.BackgroundTransparency = 1
 		end
 
 		lineFrame.Label.Text = resText
@@ -1529,8 +1618,8 @@ end
 funcs.ApplyTheme = function(self)
 	local colors = Environment.Settings.Theme.Syntax
 	self.Colors = colors
-	self.Frame.LineNumbers.TextColor3 = colors.Text
-	self.Frame.BackgroundColor3 = colors.Background
+	Environment.SetColor(self.Frame.LineNumbers,"TextColor3",colors.Text)
+	Environment.SetColor(self.Frame,"BackgroundColor3",colors.Background)
 end
 
 local mt = { __index = funcs }
