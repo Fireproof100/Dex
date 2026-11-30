@@ -82,10 +82,10 @@ module.New = function()
 
 		-- Textbox
 		local textbox = Instance.new("TextBox") -- replaced cuz why Moon make every inputs only work on mouse/pc users >:( 
-		textbox.BackgroundColor3 = Environment.Settings.Theme.TextBox
-		textbox.BorderColor3 = Environment.Settings.Theme.Outline3
+		Environment.SetColor(textbox,"BackgroundColor3",Environment.Settings.Theme.TextBox)
+		Environment.SetColor(textbox,"BorderColor3",Environment.Settings.Theme.Outline3)
+		Environment.SetColor(textbox,"TextColor3",Environment.Settings.Theme.Text)
 		textbox.ClearTextOnFocus = false
-		textbox.TextColor3 = Environment.Settings.Theme.Text
 		textbox.Font = Enum.Font.SourceSans
 		textbox.TextSize = 14
 		textbox.ZIndex = 2
@@ -112,11 +112,11 @@ module.New = function()
 
 		return {TextBox = textbox}
 	end
-
+	window = Window.new()
+	window:SetTitle("Save Instance")
+	window:Resize(350,350)
 	SaveInstance.Init = function()
-		window = Window.new()
-		window:SetTitle("Save Instance")
-		window:Resize(350,350)
+		
 		SaveInstance.Window = window
 
 		-- ListFrame
@@ -132,7 +132,7 @@ module.New = function()
 		ListFrame.ScrollBarThickness = 16
 		ListFrame.BottomImage = ""
 		ListFrame.TopImage = ""
-		ListFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
+		Environment.SetColor(ListFrame,"ScrollBarImageColor3",Environment.Settings.Theme.Highlight5)
 		ListFrame.ScrollBarImageTransparency = 0
 		ListFrame.ZIndex = 2
 		ListFrame.BorderSizePixel = 0
@@ -273,7 +273,7 @@ module.New = function()
 			---env.saveinstance(game, fileName, SaveInstanceArgs)
 		end)
 	end
-	SaveInstance.Init()
+	task.spawn(SaveInstance.Init)
 	new.Window = window
 	return new
 end
