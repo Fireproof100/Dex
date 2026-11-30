@@ -1,6 +1,6 @@
-require(script.Parent.Parent.Parent.Modules.Environment)()
+local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 
-local textService = TextService
+
 
 local function initObj(props, mt)
 	local function copy(t)
@@ -60,9 +60,9 @@ funcs.Update = function(self)
 	local rightEnd = leftEnd + self.View.AbsoluteSize.X
 
 	local totalTextSize =
-		textService:GetTextSize(text, self.TextBox.TextSize, self.TextBox.Font, Vector2.new(999999999, 100)).X
+		Environment.TextService:GetTextSize(text, self.TextBox.TextSize, self.TextBox.Font, Vector2.new(999999999, 100)).X
 	local cursorTextSize =
-		textService:GetTextSize(cursorText, self.TextBox.TextSize, self.TextBox.Font, Vector2.new(999999999, 100)).X
+		Environment.TextService:GetTextSize(cursorText, self.TextBox.TextSize, self.TextBox.Font, Vector2.new(999999999, 100)).X
 
 	if cursorTextSize > rightEnd then
 		pos = math.max(-1, cursorTextSize - self.View.AbsoluteSize.X + 2)
@@ -93,9 +93,9 @@ local function convert(textbox)
 
 	local view = Instance.new("Frame")
 	view.BackgroundTransparency = textbox.BackgroundTransparency
-	view.BackgroundColor3 = textbox.BackgroundColor3
+	Environment.SetColor(view, "BackgroundColor3", textbox.BackgroundColor3)
 	view.BorderSizePixel = textbox.BorderSizePixel
-	view.BorderColor3 = textbox.BorderColor3
+	Environment.SetColor(view, "BorderColor3", textbox.BorderColor3)
 	view.Position = textbox.Position
 	view.Size = textbox.Size
 	view.ClipsDescendants = true
@@ -131,10 +131,10 @@ end
 local function new()
 	local textBox = Instance.new("TextBox")
 	textBox.Size = UDim2.new(0, 100, 0, 20)
-	textBox.BackgroundColor3 = Settings.Theme.TextBox
-	textBox.BorderColor3 = Settings.Theme.Outline3
+	Environment.SetColor(textBox, "BackgroundColor3", Environment.Settings.Theme.TextBox)
+	Environment.SetColor(textBox, "BorderColor3", Environment.Settings.Theme.Outline3)
 	textBox.ClearTextOnFocus = false
-	textBox.TextColor3 = Settings.Theme.Text
+	Environment.SetColor(textBox, "TextColor3", Environment.Settings.Theme.Text)
 	textBox.Font = Enum.Font.SourceSans
 	textBox.TextSize = 14
 	textBox.Text = ""
