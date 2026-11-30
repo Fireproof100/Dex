@@ -1,4 +1,5 @@
 local funcs = {}
+local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 funcs.__index = funcs
 local static = {}
 local ViewportTextBox = require(script.Parent.ViewportTextBox)
@@ -18,27 +19,28 @@ static.new = function()
 		GuiElems = {}	
 	},funcs)
 	local textbox = ViewportTextBox.new()
-	local int_box = textbox.TextBox
+	local int_box :TextBox = textbox.TextBox
 	local new_label = Instance.new("TextLabel")
-	local thread1 = task.spawn(function()
-		while task.wait(0.1) and textbox.Parent ~= nil do
-			for _, prop in {"FontFace","TextSize","Size","Position","Parent","TextWrapped","TextStrokeTransparency","TextStrokeColor3","TextColor3","TextScaled","Visible"} do
-				new_label[prop] = int_box[prop]
-			end
-		end
-	end)
 	int_box.TextEditable = true
 	int_box.TextTransparency = 0.2
 	new_label.RichText = true
-	local thread2 = task.spawn(function()
-		while task.wait() and textbox.Parent ~= nil do
-			new_label.Text = highlighter.run(int_box.Text)
+	local con1 = int_box.Changed:Connect(function(v)
+		for _, prop in {"FontFace","TextSize","Size","Position","Parent","TextWrapped","TextStrokeTransparency","TextStrokeColor3","TextColor3","TextScaled","Visible"} do
+			if prop == "TextStrokeColor3" or prop == "TextColor3" then
+				Environment.SetColor(new_label,prop,int_box[prop])
+			end
+			new_label[prop] = int_box[prop]
+		end
+		if v == "TextStrokeColor3" or v == "TextColor3" then
+			Environment.SetColor(new_label,v,int_box[v])
 		end
 	end)
-	
+	local con2 = int_box:GetPropertyChangedSignal("Text"):Connect(function()
+		new_label.Text = highlighter.run(int_box.Text)
+	end)
 	new_label.Destroying:Once(function()
-		task.cancel(thread1)
-		task.cancel(thread2)
+		task.cancel(con1)
+		task.cancel(con2)
 	end)
 	
 	new_label.TextXAlignment = Enum.TextXAlignment.Left
