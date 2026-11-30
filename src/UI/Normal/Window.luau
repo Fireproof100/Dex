@@ -1,4 +1,3 @@
-
 local Lib = require(script.Parent.Parent.Parent.Modules.Environment)()
 local Players: Players, TweenService: TweenService, UserInputService: UserInputService, RunService: RunService = Lib.Players, Lib.TweenS, Lib.UIS, Lib.RunService
 local Signal = require(script.Parent.Parent.Parent.Modules.Signal)
@@ -16,12 +15,7 @@ local sideDisplayOrder
 local sideTweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local tweens = {}
 local isA = game.IsA
-
---local theme = {
---	MainColor1 = Lib.Settings.Theme.Main1,
---	MainColor2 = Lib.Settings.Theme.Main2,
---	Button = Lib.Settings.Theme.Button,
---}
+local guiDragging = false
 
 local function stopTweens()
 	for i = 1, #tweens do
@@ -48,8 +42,8 @@ local function resizeHook(self, resizer, dir)
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
 				local releaseEvent, mouseEvent
 
-				local offX = mouse.X - resizer.AbsolutePosition.X
-				local offY = mouse.Y - resizer.AbsolutePosition.Y
+				local offX = Lib.mouse.X - resizer.AbsolutePosition.X
+				local offY = Lib.mouse.Y - resizer.AbsolutePosition.Y
 
 				self.Resizing = resizer
 				resizer.BackgroundTransparency = 1
@@ -156,7 +150,7 @@ local function focusInput(self, obj)
 end
 
 local createGui = function(self)
-	local gui = create({
+	local gui = Lib.create({
 		{ 1, "ScreenGui", { Name = "Window" } },
 		{
 			2,
@@ -220,7 +214,7 @@ local createGui = function(self)
 				Position =  UDim2.new(0, 5, 0, 0),
 				Size = UDim2.new(1, -10, 0, 20),
 				Text = "Window",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 				TextXAlignment = Lib.Settings.Window.TitleOnMiddle and Enum.TextXAlignment.Center or 0,
 			},
@@ -239,7 +233,7 @@ local createGui = function(self)
 				Position = UDim2.new(1, -18, 0, 2),
 				Size = UDim2.new(0, 16, 0, 16),
 				Text = "",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -270,7 +264,7 @@ local createGui = function(self)
 				Position = UDim2.new(1, -36, 0, 2),
 				Size = UDim2.new(0, 16, 0, 16),
 				Text = "",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -489,38 +483,9 @@ local createGui = function(self)
 		end
 	end)
 	guiMain.Content.BackgroundTransparency = Lib.Settings.Window.BackgroundTransparency
-	
-	Lib.Settings.Theme.Changed:Connect(function(k,v,old)
-		local OnGui;OnGui = function(g)
-			if g:IsA("GuiObject") then
-				pcall(function()
-					if g.BackgroundColor3 == old then
-						g.BackgroundColor3 = v
-					end
-				end)
-				pcall(function()
-					if g.BorderColor3 == old then
-						g.BorderColor3 = v
-					end
-				end)
-				pcall(function()
-					if g.ImageColor3 == old then
-						g.ImageColor3 = v
-					end
-				end)
-				pcall(function()
-					if g.TextColor3 == old then
-						g.TextColor3 = v
-					end
-				end)
-			end
-			for _, x in g:GetChildren() do
-				OnGui(x)
-			end
-		end
-		OnGui(guiMain)
-	end)
-	
+
+
+
 	guiTopBar.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and self.Draggable then
 			local releaseEvent, mouseEvent
@@ -528,8 +493,8 @@ local createGui = function(self)
 			local maxX = sidesGui.AbsoluteSize.X
 			local initX = guiMain.AbsolutePosition.X
 			local initY = guiMain.AbsolutePosition.Y
-			local offX = mouse.X - initX
-			local offY = mouse.Y - initY
+			local offX = Lib.mouse.X - initX
+			local offY = Lib.mouse.Y - initY
 
 			local alignInsertPos, alignInsertSide
 
@@ -730,7 +695,7 @@ local function sideResized(side)
 end
 
 local function sideResizerHook(resizer, dir, side, pos)
-	local mouse = Mouse
+	local mouse = Lib.Mouse
 	local windows = side.Windows
 
 	resizer.InputBegan:Connect(function(input)
@@ -1259,18 +1224,18 @@ static.SetSideVisible = function(s, vis)
 end
 
 static.Init = function()
-	displayOrderStart = DisplayOrders.Window
-	sideDisplayOrder = DisplayOrders.SideWindow
+	displayOrderStart = Lib.DisplayOrders.Window
+	sideDisplayOrder = Lib.DisplayOrders.SideWindow
 
 	sidesGui = Instance.new("ScreenGui")
-	local leftFrame = create({
+	local leftFrame = Lib.create({
 		{
 			1,
 			"Frame",
 			{
 				Active = true,
 				Name = "LeftSide",
-				BackgroundColor3 = Color3.new(0.17647059261799, 0.17647059261799, 0.17647059261799),
+				BackgroundColor3 = Lib.Settings.Theme.Main2,
 				BorderSizePixel = 0,
 			},
 		},
@@ -1279,7 +1244,7 @@ static.Init = function()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2549019753933, 0.2549019753933, 0.2549019753933),
+				BackgroundColor3 = Lib.Settings.Theme.Button,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "Resizer",
@@ -1294,7 +1259,7 @@ static.Init = function()
 			3,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14117647707462, 0.14117647707462, 0.14117647707462),
+				BackgroundColor3 = Lib.Settings.Theme.Main3,
 				BorderSizePixel = 0,
 				Name = "Line",
 				Parent = { 2 },
@@ -1307,7 +1272,7 @@ static.Init = function()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2549019753933, 0.2549019753933, 0.2549019753933),
+				BackgroundColor3 = Lib.Settings.Theme.Button,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "WindowResizer",
@@ -1323,7 +1288,7 @@ static.Init = function()
 			5,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14117647707462, 0.14117647707462, 0.14117647707462),
+				BackgroundColor3 = Lib.Settings.Theme.Main3,
 				BorderSizePixel = 0,
 				Name = "Line",
 				Parent = { 4 },
@@ -1337,14 +1302,14 @@ static.Init = function()
 	leftFrame.WindowResizer.Parent = nil
 	leftFrame.Parent = sidesGui
 
-	local rightFrame = create({
+	local rightFrame = Lib.create({
 		{
 			1,
 			"Frame",
 			{
 				Active = true,
 				Name = "RightSide",
-				BackgroundColor3 = Color3.new(0.17647059261799, 0.17647059261799, 0.17647059261799),
+				BackgroundColor3 = Lib.Settings.Theme.Main2,
 				BorderSizePixel = 0,
 			},
 		},
@@ -1353,7 +1318,7 @@ static.Init = function()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2549019753933, 0.2549019753933, 0.2549019753933),
+				BackgroundColor3 = Lib.Settings.Theme.Button,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "Resizer",
@@ -1368,7 +1333,7 @@ static.Init = function()
 			3,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14117647707462, 0.14117647707462, 0.14117647707462),
+				BackgroundColor3 = Lib.Settings.Theme.Main3,
 				BorderSizePixel = 0,
 				Name = "Line",
 				Parent = { 2 },
@@ -1381,7 +1346,7 @@ static.Init = function()
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.2549019753933, 0.2549019753933, 0.2549019753933),
+				BackgroundColor3 = Lib.Settings.Theme.Button,
 				BorderSizePixel = 0,
 				Font = 3,
 				Name = "WindowResizer",
@@ -1397,7 +1362,7 @@ static.Init = function()
 			5,
 			"Frame",
 			{
-				BackgroundColor3 = Color3.new(0.14117647707462, 0.14117647707462, 0.14117647707462),
+				BackgroundColor3 = Lib.Settings.Theme.Main3,
 				BorderSizePixel = 0,
 				Name = "Line",
 				Parent = { 4 },
@@ -1415,30 +1380,30 @@ static.Init = function()
 	sideResizerHook(rightFrame.Resizer, "H", rightSide)
 
 	alignIndicator = Instance.new("ScreenGui")
-	alignIndicator.DisplayOrder = DisplayOrders.Core
+	alignIndicator.DisplayOrder = Lib.DisplayOrders.Core
 	local indicator = Instance.new("Frame", alignIndicator)
-	indicator.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+	indicator.BackgroundColor3 = Lib.Settings.Theme.ListSelection4
 	indicator.BorderSizePixel = 0
 	indicator.BackgroundTransparency = 0.8
 	indicator.Name = "Indicator"
 	local corner = Instance.new("UICorner", indicator)
 	corner.CornerRadius = UDim.new(0, 10)
 
-	local leftToggle = create({
+	local leftToggle = Lib.create({
 		{
 			1,
 			"TextButton",
 			{
 				AutoButtonColor = false,
-				BackgroundColor3 = Color3.new(0.20392157137394, 0.20392157137394, 0.20392157137394),
-				BorderColor3 = Color3.new(0.14117647707462, 0.14117647707462, 0.14117647707462),
+				BackgroundColor3 = Lib.Settings.Theme.Main1,
+				BorderColor3 = Lib.Settings.Theme.Main3,
 				BorderMode = 2,
 				Font = 10,
 				Name = "LeftToggle",
 				Position = UDim2.new(0, 0, 0, -36),
 				Size = UDim2.new(0, 16, 0, 36),
 				Text = "<",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 			},
 		},
@@ -1446,8 +1411,8 @@ static.Init = function()
 	local rightToggle = leftToggle:Clone()
 	rightToggle.Name = "RightToggle"
 	rightToggle.Position = UDim2.new(1, -16, 0, -36)
-	Lib.ButtonAnim(leftToggle, { Mode = 2, PressColor = Color3.fromRGB(32, 32, 32) })
-	Lib.ButtonAnim(rightToggle, { Mode = 2, PressColor = Color3.fromRGB(32, 32, 32) })
+	Lib.ButtonAnim(leftToggle, { Mode = 2, PressColor = Lib.Settings.Theme.Menu })
+	Lib.ButtonAnim(rightToggle, { Mode = 2, PressColor = Lib.Settings.Theme.Menu })
 
 	leftToggle.MouseButton1Click:Connect(function()
 		static.ToggleSide("left")
