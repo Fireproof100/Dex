@@ -1,25 +1,27 @@
 local __newindex = {}
 local module_hidden = {}
-local module_metatable = {}
-function module_metatable.__newindex(t,i,v)
-	rawset(t,i,v)
-	for k, value in __newindex do
-		task.spawn(value,t,i,v)
-	end
-end
-function module_metatable.__index(t,k)
-	return rawget(t,k) or module_hidden[k]
-end
-local module = setmetatable({},module_metatable)
+local module = {}
 
-module.Version = "2.4.0"
+module.Version = "2.5.0"
+module.Performance = {
+	_Tasks = {},
+	Start = function(name)
+		module.Performance._Tasks[name] = tick()
+	end,
+	End = function(name)
+		local x = tick() - module.Performance._Tasks[name]
+		module.Performance._Tasks[name] = nil
+		module.dbg.print("Task " .. name .. " took " .. tostring(x))
+	end,
+}
+module.Performance.Stop = module.Performance.End
+module.Performance.Begin = module.Performance.Start
 module.DefaultSettings = {
 	Explorer = {
-		_Recurse = true,
 		IconPack = "NewDark",
 		Indent = 20,
 		--Sorting = true,
-		TeleportToOffset = Vector3.new(0, 0, 0), -- TODO
+		TeleportToOffset = Vector3.new(0, 0, 0),
 		ClickToRename = true, -- TODO
 		AutoUpdateSearch = true,
 		ShowHidden = true,
@@ -32,7 +34,6 @@ module.DefaultSettings = {
 		WideMenu = false,
 	},
 	Properties = {
-		_Recurse = true,
 		ShowDeprecated = true,
 		ShowHidden = true,
 		ClearOnFocus = false,
@@ -40,28 +41,33 @@ module.DefaultSettings = {
 		NumberRounding = 3,
 		ShowAttributes = true,
 		ShowTags = true,
+		Sorting = true,
 		MaxAttributes = 50,
 		UseReflectionService = true,
 		ScaleType = 1, -- 0 Full Name Shown, 1 Equal Halves
 	},
 	Window = {
 		BackgroundTransparency = 0,
-		TitleOnMiddle = true,
+		TitleOnMiddle = false,
 	},
 	Theme = {
-		_Recurse = true,
 		Main1              = Color3.fromRGB(52, 52, 52),
 		Main2              = Color3.fromRGB(45, 45, 45),
 		Main3              = Color3.fromRGB(37, 37, 37),
+		Main4              = Color3.fromRGB(47, 47, 47),
+		Main5              = Color3.fromRGB(57, 57, 57),
+		Text               = Color3.fromRGB(255,255,255),
 		Outline1           = Color3.fromRGB(33, 33, 33), -- Mainly frames
 		Outline2           = Color3.fromRGB(55, 55, 55), -- Mainly button
 		Outline3           = Color3.fromRGB(30, 30, 30), -- Mainly textbox
+		UIStroke           = Color3.fromRGB(12, 12, 12),
 		TextBox            = Color3.fromRGB(38, 38, 38),
 		Menu               = Color3.fromRGB(32, 32, 32),
 		ListSelection      = Color3.fromRGB(11, 90, 175),
 		ListSelectionOutline=Color3.fromRGB(86, 125,188),
 		ListSelection2     = Color3.fromRGB(61, 143,220), -- Mainly intro
 		ListSelection3     = Color3.fromRGB(53, 178,251), -- Mainly checkbox
+		ListSelection4     = Color3.fromRGB(0, 170,255), -- Mainly intro
 		Button             = Color3.fromRGB(60, 60, 60),
 		ButtonHover        = Color3.fromRGB(68, 68, 68),
 		ButtonPress        = Color3.fromRGB(40, 40, 40),
@@ -69,15 +75,18 @@ module.DefaultSettings = {
 		CheckboxSecondary  = Color3.fromRGB(25, 25, 25),
 		Checkbox           = Color3.fromRGB(26, 26, 26),
 		Highlight          = Color3.fromRGB(75, 75, 75),
+		Arrow              = Color3.fromRGB(255,255,255),
 		Highlight2         = Color3.fromRGB(80, 80, 80),
 		Highlight3         = Color3.fromRGB(64,64,64),
 		Highlight4         = Color3.fromRGB(96, 96, 96),
 		Highlight5         = Color3.fromRGB(70,70,70),
 		Highlight6         = Color3.fromRGB(220,220,220),
 		Highlight7         = Color3.fromRGB(230,230,230),
-		Text               = Color3.fromRGB(255, 255, 255),
+		Highlight8         = Color3.fromRGB(211,211,211),
 		PlaceholderText    = Color3.fromRGB(100, 100, 100),
 		Important          = Color3.fromRGB(255, 0, 0),
+		ScrollThumb        = Color3.fromRGB(120,120,120),
+		ThumbSelect        = Color3.fromRGB(140,140,140),
 		--ExplorerIconMap = "",
 		--MiscIconMap = "",
 		Syntax = {
@@ -107,9 +116,67 @@ module.DefaultSettings = {
 			Bracket        = Color3.fromRGB(204, 204, 204),
 		},
 	},
+	Decompiler = {
+		["Default"] = "Executor",
+		Executor = {
+			
+		},
+		Luacid = {
+			type_annotations="useful",
+			discard_names="named-except-loops",
+			generated_names="readable",
+			inferred_name_case="preserve",
+			indent=4,
+			conditional_bindings="auto",
+			interpolated_strings=true,
+			math_constants=true,
+			if_expressions=true,
+			early_continue=true,
+			early_return=true,
+			uninline_local_functions=true,
+			reroll_unrolled_loops=false,
+			fold_single_use_temps=true,
+			unfold_module_tables=true,
+			keep_dead_functions=true,
+			prefer_const=false,
+			unicode_strings=true,
+			upvalue_comments=false,
+			function_line_comments=false,
+		},
+		Volt = {
+			SmartVariableRenamer = true,
+			FunctionDeclarations = true,
+			GuardClauses = true,
+			ConstantFolding = true,
+			ConditionalStructurer = true,
+			DoBlockInsertionThreshold = 5,
+			Formatter = {
+				IndentWidth = 3,
+				ColumnLimit = 500,
+				ParenthesizeConditions = true,
+				AppendSemicolons = false,
+				FunctionMetadataEnabled = true,
+				FunctionMetadataLayout = 0,
+				FunctionMetadataIncludeName = true,
+				FunctionMetadataIncludeLine = true,
+				FunctionMetadataIncludeUpvalues = true,
+				FunctionMetadataUpvalueFormat = 0,
+			}
+		},
+		Composite = {
+			backend = "luau",
+			variableNameStyle = "preserve",
+			infer  = "full",
+			decompileTime  = true,
+			functionComments = true,
+			conditionalBindings  = true,
+			inferConst = false,
+			recoverInlinedCalls ="pure",
+			decompErrorTimeoutTelemetry = true,
+		}
+	}	
 }
-
-
+module.Settings = nil :: typeof(module.DefaultSettings)
 module.IsStudio = G2L == nil
 module.env = module
 module.Lib = module
@@ -127,16 +194,9 @@ end
 
 
 ---------------------
-module.GetUIScale = function(obj)
-	if not Obj then return 1 end
-	local Curr = Obj
-	while Curr do
-		local ScaleObj = Curr:FindFirstChildOfClass("UIScale")
-		if ScaleObj then return ScaleObj.Scale end
-		Curr = Curr.Parent
-	end
-	return 1
-
+module.AttachTo = require(script.Parent.Parent.UI.Base.Attachment)
+module.GetProperties = function(obj : Object,source : "API" | "Reflection" | nil):{{Category:string,props:{string}}}
+	return {{Category = "",props = {}}}
 end
 module.IsExecutor = function() 
 	return not module.IsStudio 
@@ -152,83 +212,83 @@ module.FindAndRemove = function(t, item)
 	end
 end
 module.ButtonAnim = function(button, data)
-		local holding = false
-		local disabled = false
-		local mode = data and data.Mode or 1
-		local control = {}
+	local holding = false
+	local disabled = false
+	local mode = data and data.Mode or 1
+	local control = {}
 
-		if mode == 2 then
-			local lerpTo = data.LerpTo or Color3.new(0, 0, 0)
-			local delta = data.LerpDelta or 0.2
-			control.StartColor = data.StartColor or button.BackgroundColor3
-			control.PressColor = data.PressColor or control.StartColor:lerp(lerpTo, delta)
-			control.HoverColor = data.HoverColor or control.StartColor:lerp(control.PressColor, 0.6)
-			control.OutlineColor = data.OutlineColor
+	if mode == 2 then
+		local lerpTo = data.LerpTo or Color3.new(0, 0, 0)
+		local delta = data.LerpDelta or 0.2
+		control.StartColor = data.StartColor or button.BackgroundColor3
+		control.PressColor = data.PressColor or control.StartColor:lerp(lerpTo, delta)
+		control.HoverColor = data.HoverColor or control.StartColor:lerp(control.PressColor, 0.6)
+		control.OutlineColor = data.OutlineColor
+	end
+
+	button.InputBegan:Connect(function(input)
+		if disabled then
+			return
 		end
-
-		button.InputBegan:Connect(function(input)
-			if disabled then
-				return
+		if input.UserInputType == Enum.UserInputType.MouseMovement and not holding then
+			if mode == 1 then
+				button.BackgroundTransparency = 0.4
+			elseif mode == 2 then
+				button.BackgroundColor3 = control.HoverColor
 			end
-			if input.UserInputType == Enum.UserInputType.MouseMovement and not holding then
-				if mode == 1 then
-					button.BackgroundTransparency = 0.4
-				elseif mode == 2 then
-					button.BackgroundColor3 = control.HoverColor
-				end
-			elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
-				holding = true
-				if mode == 1 then
-					button.BackgroundTransparency = 0
-				elseif mode == 2 then
-					button.BackgroundColor3 = control.PressColor
-					if control.OutlineColor then
-						button.BorderColor3 = control.PressColor
-					end
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+			holding = true
+			if mode == 1 then
+				button.BackgroundTransparency = 0
+			elseif mode == 2 then
+				module.SetColor(button,"BackgroundColor3",control.PressColor)
+				if control.OutlineColor then
+					module.SetColor(button,"BorderColor",control.PressColor)
 				end
 			end
-		end)
+		end
+	end)
 
-		button.InputEnded:Connect(function(input)
-			if disabled then
-				return
-			end
-			if input.UserInputType == Enum.UserInputType.MouseMovement and not holding then
-				if mode == 1 then
-					button.BackgroundTransparency = 1
-				elseif mode == 2 then
-					button.BackgroundColor3 = control.StartColor
-				end
-			elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
-				holding = false
-				if mode == 1 then
-				button.BackgroundTransparency = module.CheckMouseInGui(button) and 0.4 or 1
-				elseif mode == 2 then
-					button.BackgroundColor3 = module.CheckMouseInGui(button) and control.HoverColor or control.StartColor
-					if control.OutlineColor then
-						button.BorderColor3 = control.OutlineColor
-					end
-				end
-			end
-		end)
-
-		control.Disable = function()
-			disabled = true
-			holding = false
-
+	button.InputEnded:Connect(function(input)
+		if disabled then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseMovement and not holding then
 			if mode == 1 then
 				button.BackgroundTransparency = 1
 			elseif mode == 2 then
-				button.BackgroundColor3 = control.StartColor
+				module.SetColor(button,"BackgroundColor3",control.StartColor)
+			end
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+			holding = false
+			if mode == 1 then
+				button.BackgroundTransparency = module.CheckMouseInGui(button) and 0.4 or 1
+			elseif mode == 2 then
+				module.SetColor(button,"BackgroundColor3",module.CheckMouseInGui(button) and control.HoverColor or control.StartColor)
+				if control.OutlineColor then
+					module.SetColor(button,"BorderColor3",control.OutlineColor)
+				end
 			end
 		end
+	end)
 
-		control.Enable = function()
-			disabled = false
+	control.Disable = function()
+		disabled = true
+		holding = false
+
+		if mode == 1 then
+			button.BackgroundTransparency = 1
+		elseif mode == 2 then
+			module.SetColor(button,"BackgroundColor3",control.StartColor)
 		end
-
-		return control
 	end
+
+	control.Enable = function()
+		disabled = false
+	end
+
+	return control
+end
 module.IsElevated = function()
 	local s,_ = pcall(function()
 		game.CoreGui.Name = "CoreGui"
@@ -237,6 +297,60 @@ module.IsElevated = function()
 end
 module.GetIcon = function()
 	return ""
+end
+module.buttonArrows = function(size,num,dir)
+	local max = num
+	local arrowFrame = module.CreateInstance("Frame",{
+		BackgroundTransparency = 1,
+		Name = "Arrow",
+		Size = UDim2.new(0,size,0,size)
+	})
+	if dir == "up" then
+		for i = 1,num do
+			local newLine = module.CreateInstance("Frame",{
+				BackgroundColor3 = module.Settings.Theme.Arrow,
+				BorderSizePixel = 0,
+				Position = UDim2.new(0,math.floor(size/2)-(i-1),0,math.floor(size/2)+i-math.floor(max/2)-1),
+				Size = UDim2.new(0,i+(i-1),0,1),
+				Parent = arrowFrame
+			})
+		end
+		return arrowFrame
+	elseif dir == "down" then
+		for i = 1,num do
+			local newLine = module.CreateInstance("Frame",{
+				BackgroundColor3 =  module.Settings.Theme.Arrow,
+				BorderSizePixel = 0,
+				Position = UDim2.new(0,math.floor(size/2)-(i-1),0,math.floor(size/2)-i+math.floor(max/2)+1),
+				Size = UDim2.new(0,i+(i-1),0,1),
+				Parent = arrowFrame
+			})
+		end
+		return arrowFrame
+	elseif dir == "left" then
+		for i = 1,num do
+			local newLine = module.CreateInstance("Frame",{
+				BackgroundColor3 =  module.Settings.Theme.Arrow,
+				BorderSizePixel = 0,
+				Position = UDim2.new(0,math.floor(size/2)+i-math.floor(max/2)-1,0,math.floor(size/2)-(i-1)),
+				Size = UDim2.new(0,1,0,i+(i-1)),
+				Parent = arrowFrame
+			})
+		end
+		return arrowFrame
+	elseif dir == "right" then
+		for i = 1,num do
+			local newLine = module.CreateInstance("Frame",{
+				BackgroundColor3 =  module.Settings.Theme.Arrow,
+				BorderSizePixel = 0,
+				Position = UDim2.new(0,math.floor(size/2)-i+math.floor(max/2)+1,0,math.floor(size/2)-(i-1)),
+				Size = UDim2.new(0,1,0,i+(i-1)),
+				Parent = arrowFrame
+			})
+		end
+		return arrowFrame
+	end
+	error("r u ok")
 end
 module.FetchAPI = function(callbackiflong, callbackiftoolong, XD)
 	local downloaded = false
@@ -253,7 +367,7 @@ module.FetchAPI = function(callbackiflong, callbackiftoolong, XD)
 			if not downloaded and XD then XD() end
 		end)
 		-- lmfao async makes it work to load big file
-		rawAPI = rawAPI or game:HttpGet("http://setup.roblox.com/"..module.RobloxVersion.."-API-Dump.json")
+		rawAPI = rawAPI or game:HttpGet("https://raw.githubusercontent.com/infyiff/backup/refs/heads/main/rbx_api.dat")--game:HttpGet("http://setup.roblox.com/"..module.RobloxVersion.."-API-Dump.json")
 	else
 		if game.ReplicatedStorage:FindFirstChild("DexAPITest") then
 			rawAPI = game.ReplicatedStorage.DexAPITest:InvokeServer()
@@ -429,7 +543,9 @@ module.IsShiftDown = function()
 	return module.UIS:IsKeyDown(Enum.KeyCode.LeftShift)
 		or module.UIS:IsKeyDown(Enum.KeyCode.RightShift)
 end
-
+module.GetHidden = function()
+	return module_hidden
+end
 module.IsCtrlDown = function()
 	return module.UIS:IsKeyDown(Enum.KeyCode.LeftControl)
 		or module.UIS:IsKeyDown(Enum.KeyCode.RightControl)
@@ -640,13 +756,7 @@ module.FetchRMD = function()
 
 	return {Classes = classes, Enums = enums, PropertyOrders = propertyOrders}
 end
-module.CreateInstance = function(cls,props)
-	local inst = Instance.new(cls)
-	for i,v in pairs(props) do
-		inst[i] = v
-	end
-	return inst
-end
+
 module.CheckMouseInGui = function(g)
 	local s,r = pcall(function()
 		return module.Mouse.X >= g.AbsolutePosition.X and module.Mouse.X < g.AbsolutePosition.X + g.AbsoluteSize.X and module.Mouse.Y >= g.AbsolutePosition.Y and module.Mouse.Y < g.AbsolutePosition.Y + g.AbsoluteSize.Y
@@ -659,6 +769,56 @@ module.GetTextSize = function(text)
 	l.Text = text
 	return l.TextBounds
 end
+module.FindColor = function(color: Color3)
+	local map = {}
+	local map_syntax = {}
+	for name,v in module.DefaultSettings.Theme do
+		if name == "Syntax" then
+			for subname,subv in v do
+				map_syntax[subv] = subname
+			end
+			continue
+		end
+		map[v] = name
+	end
+	if map[color] then
+		return map[color]
+	end
+	if map_syntax[color] then
+		return map_syntax[color]
+	end
+	for color2,name in map do
+		if color2 == color then
+			return name
+		end
+	end
+	for color2,name in map_syntax do
+		if color2 == color then
+			return name
+		end
+	end
+	return "NONE"
+end
+module.SetColor = function(inst: Instance,name:string, color:Color3)
+	inst[name] = color
+	if typeof(inst) == "table" then
+		inst = inst.Gui
+	end
+	inst:SetAttribute(name,module.FindColor(color))
+
+end
+module.CreateInstance = function(cls,props)
+	local inst = Instance.new(cls)
+	for i,v in props do
+		if typeof(v) == "Color3" then
+			module.SetColor(inst,i,v)
+		else
+			inst[i] = v
+		end
+		
+	end
+	return inst
+end
 module.create = function(data)
 	local insts = {}
 	for i, v in data do
@@ -670,20 +830,10 @@ module.create = function(data)
 		for prop, val in v[3] do
 			if type(val) == "table" then
 				insts[v[1]][prop] = insts[val[1]]
+			elseif typeof(val) == "Color3" then
+				module.SetColor(insts[v[1]],prop,val)
 			else
 				insts[v[1]][prop] = val
-				local findcolor = function(val)
-					return table.find(module.Settings.Theme,val) or table.find(module.Settings.Theme.Syntax,val) or "NONE"
-				end
-				if prop == "BackgroundColor3" then
-					insts[v[1]]:SetAttribute("BackgroundColor3",findcolor(val))
-				end
-				if prop == "BorderColor3" then
-					insts[v[1]]:SetAttribute("BorderColor3",findcolor(val))
-				end
-				if prop == "TextColor3" then
-					insts[v[1]]:SetAttribute("TextColor3",findcolor(val))
-				end
 			end
 		end
 	end
@@ -706,7 +856,7 @@ module.HasCapability = function(n)
 	end
 	if n == "LocalUser" then
 		local s,_ = pcall(function()
-			return game.DataCost
+			return game["DataCost"]
 		end)
 		return s
 	end
@@ -753,6 +903,12 @@ module.ColorToJSON = function(color : Color3 | {R : number, G : number, B : numb
 	end
 	return {R = color.R,G = color.G,B = color.B}
 end
+module.Vector3ToJSON = function(vector : Vector3 | {X:number, Y:number,Z:number},reverse)
+	if reverse then
+		return Vector3.new(vector.X,vector.Y,vector.Z)
+	end
+	return {X = vector.X,Y = vector.Y,Z = vector.Z}
+end
 local function serialize(tbl)
 	local result = {}
 	for key, value in tbl do
@@ -762,6 +918,8 @@ local function serialize(tbl)
 
 		if typeof(value) == "Color3" then
 			result[key] = module.ColorToJSON(value)
+		elseif typeof(value) == "Vector3" then
+			result[key] = module.Vector3ToJSON(value)
 		elseif typeof(value) == "table" then
 			result[key] = serialize(value)
 		else
@@ -793,6 +951,7 @@ module.HttpService = module.cloneref(game:GetService("HttpService"))
 module.TweenS = module.cloneref(game:GetService("TweenService"))
 module.TweenService = module.TweenS
 module.UIS = module.cloneref(game:GetService("UserInputService"))
+module.UserInputService = module.UIS
 module.Players = module.cloneref(game:GetService("Players"))
 module.LocalPlayer = module.cloneref(module.Players.LocalPlayer)
 module.Mouse = module.cloneref(module.LocalPlayer:GetMouse())
@@ -805,34 +964,14 @@ module.MarketplaceService = module.cloneref(game:GetService("MarketplaceService"
 module.ReplicatedStorage = module.cloneref(game:GetService("ReplicatedStorage"))
 module.ReflectionService = module.cloneref(game:GetService("ReflectionService"))
 module.ContextActionService = module.cloneref(game:GetService("ContextActionService"))
+module.EncodingService = module.cloneref(game:GetService("EncodingService"))
 -- Settings
 if module.Functions.Support.readfile and module.Functions.Support.writefile then
 	local content;
 	xpcall(function()
 		content = module.Functions.readfile(module.SavePath)
 	end,function()
-		local s = {}
-		for name,group in module.DefaultSettings do
-			local new_group = {}
-			for index,value in group do
-				if typeof(value) == "Color3" then
-					new_group[index] = module.ColorToJSON(value)
-				elseif typeof(value) == "table" then
-					local copy = {}
-					for subindex,subvalue in value do
-						if typeof(subvalue) == "Color3" then
-							copy[subindex] = module.ColorToJSON(subvalue)
-						else
-							copy[subindex] = subvalue
-						end
-					end
-					new_group[index] = copy
-				else
-					new_group[index] = value
-				end
-			end
-			s[name] = new_group
-		end
+		local s = serialize(module.DefaultSettings)
 		content = module.HttpService:JSONEncode(s)
 		pcall(function()
 			module.Functions.writefile(module.SavePath,content)
@@ -847,6 +986,8 @@ if module.Functions.Support.readfile and module.Functions.Support.writefile then
 			if typeof(value) == "table" then
 				if value.R then
 					tbl[index] = module.ColorToJSON(value,true)
+				elseif value.X then
+					tbl[index] = module.Vector3ToJSON(value,true)
 				else
 					ontable(value)
 				end
@@ -869,8 +1010,9 @@ for i, setting in module.Settings do
 				return sub[k]
 			end,
 			__newindex = function(_,k,v)
+				local old = sub[k]
 				sub[k] = v
-				setting.Changed:Fire(i2,sub)
+				setting.Changed:Fire(k,v,old)
 				module.SaveSettingsToFile()
 			end,
 			__iter = function()
@@ -883,8 +1025,9 @@ for i, setting in module.Settings do
 			return setting[k] 
 		end,
 		__newindex = function(_,k,v)
+			local old = setting[k]
 			setting[k] = v
-			setting.Changed:Fire(k,v,setting[k]); 
+			setting.Changed:Fire(k,v,old); 
 			module.SaveSettingsToFile()
 		end,
 		__iter = function()
@@ -915,17 +1058,347 @@ else
 	module.RobloxVersion = module.ReplicatedStorage.API:InvokeServer("https://clientsettings.roblox.com/v2/client-version/WindowsStudio64/channel/LIVE"):match("(version%-[%w]+)")
 end
 module.AppSignal = require(script.Parent.Signal).new()
-module_hidden.API = module.FetchAPI()
-module_hidden.RMD = module.FetchRMD()
 module.DisplayOrders = {
 	SideWindow = 8,
 	Window = 10,
 	Menu = 100000,
 	Core = 101000,
 }
-module.Label = require(script.Parent.Parent.UI.Base.Label).New()
+module.Label = Instance.new("TextLabel")
+module.Label.BackgroundTransparency = 1
+module.Label.TextXAlignment = Enum.TextXAlignment.Left
+module.Label.Text = "???"
+module.Label.Size = UDim2.new(0,100,0,20)
+module.Label.TextColor3 = module.Settings.Theme.Text
+module.Label.FontFace = Font.fromName("SourceSansPro")
+module.Label.TextSize = 14
 module.Label.Parent = script.Parent.Parent
+module.Label.Position = UDim2.new(1,0,1,0)
+module.decompile = function(script: LuaSourceContainer):string
+	local name = module.Settings.Decompiler.Default
+	local sett = module.Settings.Decompiler[name]
+	if name == "Executor" or name == "Volt" then
+		return module.Functions.edecompile(script,module.Settings.Decompiler.Executor)
+	end
+	if name == "Composite" then
+		local query = {}
+		local API_URL = "https://composite.mspaint.cc"
+		local options = sett
+		for name, value in options do
+			if name ~= "decompErrorTimeoutTelemetry" then
+				table.insert(query, module.HttpService:UrlEncode(tostring(name)) .. "=" .. module.HttpService:UrlEncode(tostring(value)))
+			end
+		end
+		if options.decompErrorTimeoutTelemetry == false then
+			table.insert(query, "telemetry=false")
+		end
+		if module.Functions.Support.base64encode then
+			-- Some executors corrupt binary request bodies.
+			table.insert(query, "encoding=base64")
+		end
+		local url = API_URL .. "/decompile"
+		if #query > 0 then
+			url ..= "?" .. table.concat(query, "&")
+		end
 
+		local function failure(message)
+			return "-- Decompilation failed: " .. (tostring(message):gsub("%s+$", ""):gsub("\n", "\n-- ")) .. "\n"
+		end
+		local httpRequest = module.Functions.Fallbacks.HttpGet
+		local bytecode = script
+		if typeof(script) == "Instance" then
+			local fetched, result = module.Functions.getscriptbytecode(script)
+			if not fetched then
+				return failure(result)
+			end
+			if result == nil then
+				return failure("No usable bytecode")
+			end
+			bytecode = result
+		end
+		if type(bytecode) ~= "string" or #bytecode == 0 then
+			return failure("no bytecode")
+		end
+
+		local sent, response = pcall(httpRequest, {
+			Url = url,
+			Method = "POST",
+			Headers = { ["Content-Type"] = "text/plain" },
+			Body = module.Functions.base64encode(bytecode),
+		})
+		if not sent or type(response) ~= "table" then
+			return failure(response)
+		end
+
+		local decoded, payload = pcall(module.HttpService.JSONDecode, module.HttpService, response.Body)
+		if not decoded or type(payload) ~= "table" then
+			return failure("HTTP " .. tostring(response.StatusCode))
+		end
+		if payload.ok and type(payload.source) == "string" then
+			return payload.source
+		end
+		return failure(payload.error or ("HTTP " .. tostring(response.StatusCode)))
+	end
+	if name == "Luacid" then
+		
+		--_G.DecompilerOptions = _G.DecompilerOptions or {
+		--	type_annotations = "functions",
+		--	generated_names = "readable",
+		--	indent = "tab",
+		--}
+		local DecompilerOptions = table.clone(module.Settings.Decompiler.Luacid)
+		DecompilerOptions.Key = nil
+
+		local API_URL = "https://api.luacid.dev/decompile"
+		local KEY_URL = "https://luacid.dev/getkey"
+		local MAX_RETRIES = 3
+
+		local CONTEXT_MAGIC = "LUACCTX1"
+		local CONTEXT_CONTENT_TYPE = "application/vnd.luacid.decompile-context; version=1"
+		local BYTECODE_CONTENT_TYPE = "application/octet-stream"
+		local MAX_CONTEXT_BYTES = 16 * 1024
+		local MAX_CONTEXT_ENTRIES = 64
+		local MAX_CONTEXT_PARENTS = 16
+		local MAX_CONTEXT_NAME_BYTES = 128
+		local MAX_CONTEXT_PATH_BYTES = 512
+
+		local responseCache = {}
+
+		local function errorMessage(title, detail)
+			local text = tostring(detail or "unknown error"):gsub("\r\n?", "\n")
+			return "-- " .. title .. "\n-- " .. text:gsub("\n", "\n-- ")
+		end
+
+		local function buildUrl()
+			local fields = {}
+			if type(DecompilerOptions) ~= "table" then
+				return API_URL
+			end
+			for name, value in pairs(DecompilerOptions) do
+				fields[#fields + 1] = module.HttpService:UrlEncode(tostring(name))
+					.. "="
+					.. module.HttpService:UrlEncode(tostring(value))
+			end
+			if #fields == 0 then
+				return API_URL
+			end
+			return API_URL .. "?" .. table.concat(fields, "&")
+		end
+
+		local function contextString(value, maxBytes)
+			return if type(value) == "string" and #value > 0 and #value <= maxBytes then value else nil
+		end
+
+		local function instanceReference(value)
+			local className = contextString(value.ClassName, MAX_CONTEXT_NAME_BYTES)
+			local path = contextString(value:GetFullName(), MAX_CONTEXT_PATH_BYTES)
+			if not className or not path then
+				return nil
+			end
+			return className, path
+		end
+
+		local function runtimeReference(value)
+			if type(value) ~= "userdata" then
+				return nil
+			end
+
+			local valueType = typeof(value)
+			if valueType == "Instance" then
+				local className, path = instanceReference(value)
+				if className then
+					return { kind = "instance", class = className, path = path }
+				end
+			elseif valueType == "EnumItem" then
+				local enumName = contextString(string.match(tostring(value.EnumType), "^Enum%.(.+)$"), MAX_CONTEXT_NAME_BYTES)
+				if enumName then
+					return { kind = "enum", name = enumName }
+				end
+			elseif valueType ~= "userdata" and contextString(valueType, MAX_CONTEXT_NAME_BYTES) then
+				return { kind = "datatype", name = valueType }
+			end
+
+			return nil
+		end
+
+		local function buildRuntimeInfo(src, bytecode)
+			local scriptOk, scriptClass, scriptPath = pcall(instanceReference, src)
+			if not scriptOk or not scriptClass or not scriptPath then
+				return nil
+			end
+
+			local parents = {}
+			local parentOk, parent = pcall(function()
+				return src.Parent
+			end)
+
+			while parentOk and parent and #parents < MAX_CONTEXT_PARENTS do
+				local entryOk, parentName, parentClass, nextParent = pcall(function()
+					return parent.Name, parent.ClassName, parent.Parent
+				end)
+				parentName = contextString(parentName, MAX_CONTEXT_NAME_BYTES)
+				parentClass = contextString(parentClass, MAX_CONTEXT_NAME_BYTES)
+				if not entryOk or not parentName or not parentClass then
+					break
+				end
+				parents[#parents + 1] = { name = parentName, class = parentClass }
+				parent = nextParent
+			end
+
+			local globals = {}
+			if module.Functions.Support.getsenv then
+				local environmentOk, environment = pcall(module.Functions.getsenv, src)
+				if environmentOk and type(environment) == "table" then
+					for name, value in pairs(environment) do
+						local safeName = contextString(name, MAX_CONTEXT_NAME_BYTES)
+						local referenceOk, reference = pcall(runtimeReference, value)
+						if safeName and referenceOk and reference then
+							globals[#globals + 1] = { name = safeName, reference = reference }
+						end
+					end
+				end
+			end
+
+			table.sort(globals, function(left, right)
+				return left.name < right.name
+			end)
+
+			while #globals > MAX_CONTEXT_ENTRIES do
+				globals[#globals] = nil
+			end
+
+			local context = {
+				version = if #parents > 0 then 2 else 1,
+				script = {
+					class = scriptClass,
+					path = scriptPath,
+					parents = if #parents > 0 then parents else nil,
+				},
+				globals = globals,
+			}
+
+			local json = module.HttpService:JSONEncode(context)
+
+			while #json > MAX_CONTEXT_BYTES and #globals > 0 do
+				globals[#globals] = nil
+				json = module.HttpService:JSONEncode(context)
+			end
+
+			while #json > MAX_CONTEXT_BYTES and #parents > 0 do
+				parents[#parents] = nil
+				if #parents == 0 then
+					context.version = 1
+					context.script.parents = nil
+				end
+				json = module.HttpService:JSONEncode(context)
+			end
+
+			if #json > MAX_CONTEXT_BYTES then
+				return nil
+			end
+			return CONTEXT_MAGIC .. string.pack("<I4", #json) .. json .. bytecode
+		end
+
+		local decomp = function(src)
+			local ok, bytecode = pcall(module.Functions.getscriptbytecode, src)
+			if not ok then
+				return errorMessage("Failed to read script bytecode", bytecode)
+			end
+
+			local url = buildUrl()
+			local DecompilerKey = module.Settings.Decompiler.Luacid.Key
+			local hasKey = DecompilerKey and DecompilerKey ~= ""
+
+			local body = bytecode
+			local contentType = BYTECODE_CONTENT_TYPE
+
+			if DecompilerOptions.DecompilerRuntimeContext then
+				local infoOk, info = pcall(buildRuntimeInfo, src, bytecode)
+				if infoOk and info then
+					body = info
+					contentType = CONTEXT_CONTENT_TYPE
+				end
+			end
+
+			local cacheKey = url .. "\0" .. body
+			local cached = responseCache[cacheKey]
+
+			if cached then
+				return cached
+			end
+
+			local headers = {
+				["Content-Type"] = contentType,
+			}
+
+			if hasKey then
+				headers.Authorization = "Bearer " .. DecompilerKey
+			end
+
+			if DecompilerOptions.DecompilerTelemetry then
+				local executorOk, name, version = pcall(module.Functions.identifyexecutor)
+				headers["X-Luacid-Executor"] = if executorOk and name then `{name} {version or ""}` else "unknown"
+				headers["X-Luacid-PlaceId"] = string.format("%d", game.PlaceId)
+				headers["X-Luacid-GameId"] = string.format("%d", game.GameId)
+			end
+
+			local waited = 0
+
+			for attempt = 0, MAX_RETRIES do
+				local sent, response = pcall(module.Functions.Fallbacks.request, {
+					Url = url,
+					Method = "POST",
+					Headers = headers,
+					Body = body,
+				})
+
+				local status = sent and response and response.StatusCode
+
+				if status == 200 then
+					local source = tostring(response.Body)
+					responseCache[cacheKey] = source
+					if waited > 0 and not hasKey then
+						return string.format("-- Rate limited: %.0fs spent waiting. Key raises your limits: %s\n\n", waited, KEY_URL) .. source
+					end
+					return source
+				end
+
+				local retryable = not status or status == 429 or status >= 500
+				if attempt == MAX_RETRIES or not retryable then
+					return errorMessage("Decompiler API request failed", if status then `HTTP {status}\n{tostring(response.Body)}` else response)
+				end
+
+				local responseHeaders = response and response.Headers or {}
+				local delay = tonumber(responseHeaders["Retry-After"]) or 2 ^ attempt
+				if status == 429 then
+					waited += delay
+				end
+
+				warn(string.format("[Luacid] Request failed; retrying in %.1f seconds", delay))
+				task.wait(delay)
+			end
+
+			return errorMessage("Decompiler API request failed", "unknown error")
+		end
+		return decomp(script)	
+	end
+end
+
+if module.Settings.Decompiler.Default == "Executor" and module.Functions.getexecutorname() == "Volt" then
+	module.Settings.Decompiler.Default = "Volt"
+	module.Settings.Decompiler.Executor = nil
+end
+setmetatable(module,{
+	__index = function(_,k)
+		return module_hidden[k]
+	end,
+	__newindex = function(_,k,v)
+		module_hidden[k] = v
+		for _,func in __newindex do
+			func(nil,k,v)
+		end
+	end,
+})
 return function(apps,func)
 	local env = getfenv(func ~= nil and func or debug.info(2,"f"))
 	if apps ~= nil then
