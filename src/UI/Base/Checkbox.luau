@@ -14,7 +14,7 @@ local delay = delay
 
 local function ripple(object, color)
 	local circle = Instance.new("Frame")
-	circle.BackgroundColor3 = color
+	Environment.SetColor(circle, "BackgroundColor3", color)
 	circle.BackgroundTransparency = 0.75
 	circle.BorderSizePixel = 0
 	circle.AnchorPoint = v2(0.5, 0.5)
@@ -38,7 +38,7 @@ end
 
 local function initGui(self, frame)
 	local checkbox = frame
-		or create({
+		or Environment.create({
 			{
 				1,
 				"Frame",
@@ -226,7 +226,7 @@ local function initGui(self, frame)
 				if input.UserInputType == Enum.UserInputType.MouseButton1 then
 					release:Disconnect()
 
-					if Lib.CheckMouseInGui(checkbox) then
+					if Environment.CheckMouseInGui(checkbox) then
 						if self.Style == 0 then
 							ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
 						end
@@ -282,18 +282,32 @@ funcs.Paint = function(self)
 
 	if self.Style == 0 then
 		local color_base = self.Disabled and self.Colors.Disabled
-		guiElems.Outline.BackgroundColor3 = color_base
-			or (self.Toggled and self.Colors.Primary)
-			or self.Colors.Secondary
+		Environment.SetColor(
+			guiElems.Outline,
+			"BackgroundColor3",
+			color_base or (self.Toggled and self.Colors.Primary) or self.Colors.Secondary
+		)
 		local walls_color = color_base or self.Colors.Primary
-		guiElems.Top.BackgroundColor3 = walls_color
-		guiElems.Bottom.BackgroundColor3 = walls_color
-		guiElems.Left.BackgroundColor3 = walls_color
-		guiElems.Right.BackgroundColor3 = walls_color
+		Environment.SetColor(guiElems.Top, "BackgroundColor3", walls_color)
+		Environment.SetColor(guiElems.Bottom, "BackgroundColor3", walls_color)
+		Environment.SetColor(guiElems.Left, "BackgroundColor3", walls_color)
+		Environment.SetColor(guiElems.Right, "BackgroundColor3", walls_color)
 	else
-		guiElems.Outline.BackgroundColor3 = self.Disabled and self.Colors.Disabled or self.Colors.Secondary
-		guiElems.Filler.BackgroundColor3 = self.Disabled and self.Colors.DisabledBackground or self.Colors.Background
-		guiElems.Checkmark2.ImageColor3 = self.Disabled and self.Colors.DisabledCheck or self.Colors.Primary
+		Environment.SetColor(
+			guiElems.Outline,
+			"BackgroundColor3",
+			self.Disabled and self.Colors.Disabled or self.Colors.Secondary
+		)
+		Environment.SetColor(
+			guiElems.Filler,
+			"BackgroundColor3",
+			self.Disabled and self.Colors.DisabledBackground or self.Colors.Background
+		)
+		Environment.SetColor(
+			guiElems.Checkmark2,
+			"ImageColor3",
+			self.Disabled and self.Colors.DisabledCheck or self.Colors.Primary
+		)
 	end
 end
 
@@ -323,7 +337,7 @@ funcs.SetState = function(self, val, anim)
 					TweenSize(self.GuiElems.Checkmark, ud2o(14, 20), "Out", "Bounce", 2 / 15, true)
 				end)
 			else
-				self.GuiElems.Outline.BackgroundColor3 = self.Colors.Primary
+				Environment.SetColor(self.GuiElems.Outline, "BackgroundColor3", self.Colors.Primary)
 				self:Paint()
 				self.GuiElems.Checkmark.Size = ud2o(14, 20)
 			end
@@ -350,7 +364,7 @@ funcs.SetState = function(self, val, anim)
 					TweenSize(self.GuiElems.Checkmark, ud2o(0, 20), "Out", "Quad", 1 / 15, true)
 				end)
 			else
-				self.GuiElems.Outline.BackgroundColor3 = self.Colors.Secondary
+				Environment.SetColor(self.GuiElems.Outline, "BackgroundColor3", self.Colors.Secondary)
 				self:Paint()
 				self.GuiElems.Checkmark.Size = ud2o(0, 20)
 			end
