@@ -1,7 +1,7 @@
 local module = {}
 local Window = require(script.Parent.Parent.UI.Normal.Window)
 local Frame = require(script.Parent.Parent.UI.Base.Frame)
-local Enviornment = require(script.Parent.Parent.Modules.Environment)()
+local Environment = require(script.Parent.Parent.Modules.Environment)()
 local Button = require(script.Parent.Parent.UI.Base.Button)
 local ArgumentPrompt = require(script.Parent.Parent.UI.Normal.ArgumentPrompt).new(1)
 local FunctionResult = require(script.Parent.Parent.UI.Normal.FunctionResult).new()
@@ -10,7 +10,7 @@ local Label = require(script.Parent.Parent.UI.Base.Label)
 local SmallCodeFrame = require(script.Parent.Parent.UI.Base.SmallCodeBox)
 local debug = debug
 
-if Enviornment.IsStudio then
+if Environment.IsStudio then
 	sdebug = {info = debug.info,
 		getupvalues = debug.getupvalues or function() return {"j",10,workspace} end,
 		getconstants = debug.getconstants or function() 
@@ -44,7 +44,7 @@ module.New = function()
 				--"Fenv:",
 			},
 			Userdata = {
-				
+
 			},
 			Table = {
 
@@ -52,28 +52,28 @@ module.New = function()
 		}
 	}
 	local Explorer_Container : Frame = Frame.new(Interface.Window.GuiElems.Content)
-	Explorer_Container.BackgroundColor3 = Enviornment.Settings.Theme.Main3
+	Environment.SetColor(Explorer_Container,"BackgroundColor3",Environment.Settings.Theme.Main3)
 	Explorer_Container.Position = UDim2.new(0,5,0,5)
 	Explorer_Container.Size = UDim2.new(0,200,1,-10)
 	Interface.Explorer = require(script.Parent.Explorer).NewExplorer(true,Explorer_Container.Gui)
 	Interface.Window:SetTitle("Function Interface")
 	local Info_Container : Frame = Frame.new(Interface.Window.GuiElems.Content)
-	Info_Container.BackgroundColor3 = Enviornment.Settings.Theme.Main3
+	Environment.SetColor(Info_Container,"BackgroundColor3",Environment.Settings.Theme.Main3)
 	Info_Container.Position = UDim2.new(0,Explorer_Container.Size.X.Offset+10,0,5) -- 0,5
 	Info_Container.Size = UDim2.new(1,-(Explorer_Container.Size.X.Offset+15),0.6,-10) -- 1,-10
 	local Control_Container : Frame = Frame.new(Interface.Window.GuiElems.Content)
-	Control_Container.BackgroundColor3 = Enviornment.Settings.Theme.Main3
+	Environment.SetColor(Control_Container,"BackgroundColor3",Environment.Settings.Theme.Main3)
 	Control_Container.Position = UDim2.new(0,Explorer_Container.Size.X.Offset+10,0.6,0)
 	Control_Container.Size = UDim2.new(1,-(Explorer_Container.Size.X.Offset+15),0.4,-5) -- 1,-10
 	Instance.new("UIGridLayout",Control_Container.Gui).CellSize = UDim2.new(1,0,0,18)
-	
+
 	Interface.Explorer.SearchBox.PlaceholderText = "Filter Registry"
 	Interface.Explorer.NodeContainer.ClipsDescendants = true
 	Interface.Explorer.FilterInfo = {}
 	Interface.Explorer.AllowMultiSelection = false
 	Interface.Explorer.RefreshFilters()
 	local function AddValue(func)
-		
+
 		local node = {
 			Instance = nil,
 			Expanded = false,
@@ -116,12 +116,12 @@ module.New = function()
 		Interface.Explorer.Nodes[#Interface.Explorer.Nodes+1] = node
 		Interface.Explorer.Refresh()
 	end
-	
+
 	local frames = Interface.Frames
 	local props = Interface.Properties
 	local i = 0
 	for groupname,group in props do
-		
+
 		for _, prop in group do
 			i += 1
 			local new = SmallCodeFrame.new()
@@ -130,8 +130,8 @@ module.New = function()
 			info_label.Position = UDim2.new(0,5,0,info_label.Size.Y.Offset * (i - 1) + 5)
 			new.GuiElems.TextBox.Gui.Parent = Info_Container.Gui
 			new.GuiElems.TextBox.Gui.Position = UDim2.new(0,100,0,
-				new.GuiElems.TextBox.Gui.Size.Y.Offset * (i - 1) + 5) --Enviornment.GetTextSize(order[i]).X + 5
-			new.GuiElems.TextBox.Gui.Size = UDim2.new(1,-110,new.GuiElems.TextBox.Gui.Size.Y.Scale,new.GuiElems.TextBox.Gui.Size.Y.Offset) --(Enviornment.GetTextSize(order[i]).X + 10)
+				new.GuiElems.TextBox.Gui.Size.Y.Offset * (i - 1) + 5) --Environment.GetTextSize(order[i]).X + 5
+			new.GuiElems.TextBox.Gui.Size = UDim2.new(1,-110,new.GuiElems.TextBox.Gui.Size.Y.Scale,new.GuiElems.TextBox.Gui.Size.Y.Offset) --(Environment.GetTextSize(order[i]).X + 10)
 			new.SetEditable(new,false)
 		end
 	end
@@ -141,7 +141,7 @@ module.New = function()
 		btn.OnClick.Connect(btn.OnClick,callback)
 		btn.Gui.Text = text
 	end
-	
+
 	Interface.ClearInfo = function()
 		for _, group in frames do
 			for _, frm in group do
@@ -198,7 +198,7 @@ module.New = function()
 				FunctionResult:DisplayAndShow({Success = false, Result = "Invalid upvalues (length must match)"})
 			else
 				for i, v in new do
-					Enviornment.Functions.sdebug.setupvalue(Interface.Explorer.NodeSelection[1].Func,i,v)
+					Environment.Functions.sdebug.setupvalue(Interface.Explorer.NodeSelection[1].Func,i,v)
 				end
 				Interface.Explorer.NodeSelection[1].Info["Upvalues"] = new
 				Interface.Refresh()
@@ -227,7 +227,7 @@ module.New = function()
 				FunctionResult:DisplayAndShow({Success = false, Result = "Invalid constants (length must match)"})
 			else
 				for i, v in new do
-					Enviornment.Functions.sdebug.setconstant(Interface.Explorer.NodeSelection[1].Func,i,v)
+					Environment.Functions.sdebug.setconstant(Interface.Explorer.NodeSelection[1].Func,i,v)
 				end
 				Interface.Explorer.NodeSelection[1].Info["Constants"] = new
 				Interface.Refresh()
@@ -239,12 +239,15 @@ module.New = function()
 	local function named(...)
 		return 10
 	end
+	const function named2(a,b,...)
+		return 20
+	end
 	AddValue(function() end)
 	AddValue(function() return 10 end)
 	AddValue(function(a) end)
 	AddValue(function(b) return 10 end)
 	AddValue(named)
-	
+
 	return Interface
 end
 module.Beta = true
