@@ -23,7 +23,7 @@ funcs.Trigger = function(self, item, button)
 			self.LastButton ~= button
 			or self.LastItem ~= item
 			or self.Combo == self.MaxCombo
-			or tick() - self.ClickId > self.ComboTime
+			or tick() - self.ClickId > self.ComboTime	
 		then
 			self.Combo = 0
 			self.LastButton = button
