@@ -1,67 +1,13 @@
-local EnviormentModule = require(script.Parent.Parent.Parent.Modules.Enviorment)()
+local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 local f = setmetatable({},{__index = function(f,k)
-	if rawget(f,k) ~= nil then return rawget(f,k) else return EnviormentModule[k] end
+	if rawget(f,k) ~= nil then return rawget(f,k) else return Environment[k] end
 end,})
-function f.buttonArrows(size,num,dir)
-	local max = num
-	local arrowFrame = CreateInstance("Frame",{
-		BackgroundTransparency = 1,
-		Name = "Arrow",
-		Size = UDim2.new(0,size,0,size)
-	})
-	if dir == "up" then
-		for i = 1,num do
-			local newLine = CreateInstance("Frame",{
-				BackgroundColor3 = Color3.new(220/255,220/255,220/255),
-				BorderSizePixel = 0,
-				Position = UDim2.new(0,math.floor(size/2)-(i-1),0,math.floor(size/2)+i-math.floor(max/2)-1),
-				Size = UDim2.new(0,i+(i-1),0,1),
-				Parent = arrowFrame
-			})
-		end
-		return arrowFrame
-	elseif dir == "down" then
-		for i = 1,num do
-			local newLine = CreateInstance("Frame",{
-				BackgroundColor3 = Color3.new(220/255,220/255,220/255),
-				BorderSizePixel = 0,
-				Position = UDim2.new(0,math.floor(size/2)-(i-1),0,math.floor(size/2)-i+math.floor(max/2)+1),
-				Size = UDim2.new(0,i+(i-1),0,1),
-				Parent = arrowFrame
-			})
-		end
-		return arrowFrame
-	elseif dir == "left" then
-		for i = 1,num do
-			local newLine = CreateInstance("Frame",{
-				BackgroundColor3 = Color3.new(220/255,220/255,220/255),
-				BorderSizePixel = 0,
-				Position = UDim2.new(0,math.floor(size/2)+i-math.floor(max/2)-1,0,math.floor(size/2)-(i-1)),
-				Size = UDim2.new(0,1,0,i+(i-1)),
-				Parent = arrowFrame
-			})
-		end
-		return arrowFrame
-	elseif dir == "right" then
-		for i = 1,num do
-			local newLine = CreateInstance("Frame",{
-				BackgroundColor3 = Color3.new(220/255,220/255,220/255),
-				BorderSizePixel = 0,
-				Position = UDim2.new(0,math.floor(size/2)-i+math.floor(max/2)+1,0,math.floor(size/2)-(i-1)),
-				Size = UDim2.new(0,1,0,i+(i-1)),
-				Parent = arrowFrame
-			})
-		end
-		return arrowFrame
-	end
-	error("r u ok")
-end
 
 local ScrollBar do
 	ScrollBar = {}
 
-	local user = EnviormentModule.UIS
-	local mouse = EnviormentModule.Mouse
+	local user = Environment.UIS
+	local mouse = Environment.Mouse
 	local function check(s)
 		if s.ScrollFrame == nil then return true end
 		return s.ScrollFrame.Interactable
@@ -104,7 +50,25 @@ local ScrollBar do
 	}
 
 	function ScrollBar.new(hor)
-		local newFrame = CreateInstance("Frame",{Style=0,Active=false,AnchorPoint=Vector2.new(0,0),BackgroundColor3=Color3.new(0.35294118523598,0.35294118523598,0.35294118523598),BackgroundTransparency=0,BorderColor3=Color3.new(0.10588236153126,0.16470588743687,0.20784315466881),BorderSizePixel=0,ClipsDescendants=false,Draggable=false,Position=UDim2.new(1,-16,0,0),Rotation=0,Selectable=false,Size=UDim2.new(0,16,1,0),SizeConstraint=0,Visible=true,ZIndex=1,Name="ScrollBar",})
+		local newFrame = Environment.CreateInstance("Frame",{
+			Style=0,
+			Active=false,
+			AnchorPoint=Vector2.new(0,0),
+			BackgroundColor3=Color3.new(0.35294118523598,0.35294118523598,0.35294118523598),
+			BackgroundTransparency=0,
+			BorderColor3=Color3.new(0.10588236153126,0.16470588743687,0.20784315466881),
+			BorderSizePixel=0,
+			ClipsDescendants=false,
+			Draggable=false,
+			Position=UDim2.new(1,-16,0,0),
+			Rotation=0,
+			Selectable=false,
+			Size=UDim2.new(0,16,1,0),
+			SizeConstraint=0,
+			Visible=true,
+			ZIndex=1,
+			Name="ScrollBar",
+		})
 		local button1 = nil
 		local button2 = nil
 
@@ -112,7 +76,7 @@ local ScrollBar do
 
 		if hor then
 			newFrame.Size = UDim2.new(1,0,0,16)
-			button1 = CreateInstance("ImageButton",{
+			button1 = Environment.CreateInstance("ImageButton",{
 				Parent = newFrame,
 				Name = "Left",
 				Size = UDim2.new(0,16,0,16),
@@ -121,7 +85,7 @@ local ScrollBar do
 				AutoButtonColor = false
 			})
 			f.buttonArrows(16,4,"left").Parent = button1
-			button2 = CreateInstance("ImageButton",{
+			button2 = Environment.CreateInstance("ImageButton",{
 				Parent = newFrame,
 				Name = "Right",
 				Position = UDim2.new(1,-16,0,0),
@@ -133,7 +97,7 @@ local ScrollBar do
 			f.buttonArrows(16,4,"right").Parent = button2
 		else
 			newFrame.Size = UDim2.new(0,16,1,0)
-			button1 = CreateInstance("ImageButton",{
+			button1 = Environment.CreateInstance("ImageButton",{
 				Parent = newFrame,
 				Name = "Up",
 				Size = UDim2.new(0,16,0,16),
@@ -142,7 +106,7 @@ local ScrollBar do
 				AutoButtonColor = false
 			})
 			f.buttonArrows(16,4,"up").Parent = button1
-			button2 = CreateInstance("ImageButton",{
+			button2 = Environment.CreateInstance("ImageButton",{
 				Parent = newFrame,
 				Name = "Down",
 				Position = UDim2.new(0,0,1,-16),
@@ -154,7 +118,7 @@ local ScrollBar do
 			f.buttonArrows(16,4,"down").Parent = button2
 		end
 
-		local scrollThumbFrame = CreateInstance("Frame",{
+		local scrollThumbFrame = Environment.CreateInstance("Frame",{
 			BackgroundTransparency = 1,
 			Parent = newFrame
 		})
@@ -166,13 +130,13 @@ local ScrollBar do
 			scrollThumbFrame.Size = UDim2.new(1,0,1,-32)
 		end
 
-		local scrollThumb = CreateInstance("Frame",{
-			BackgroundColor3 = Color3.new(120/255,120/255,120/255),
+		local scrollThumb = Environment.CreateInstance("Frame",{
 			BorderSizePixel = 0,
 			Parent = scrollThumbFrame
 		})
+		Environment.SetColor(scrollThumb,"BackgroundColor3",Environment.Settings.Theme.ScrollThumb)
 
-		local markerFrame = CreateInstance("Frame",{
+		local markerFrame = Environment.CreateInstance("Frame",{
 			BackgroundTransparency = 1,
 			Name = "Markers",
 			Size = UDim2.new(1,0,1,0),
@@ -224,7 +188,7 @@ local ScrollBar do
 
 			for i,v in pairs(newMt.Markers) do
 				if i < newMt.TotalSpace then
-					CreateInstance("Frame",{
+					Environment.CreateInstance("Frame",{
 						BackgroundTransparency = 0,
 						BackgroundColor3 = v,
 						BorderSizePixel = 0,
@@ -291,8 +255,8 @@ local ScrollBar do
 		local thumbPress = false
 		local thumbFramePress = false
 
-		local thumbColor = Color3.new(120/255,120/255,120/255)
-		local thumbSelectColor = Color3.new(140/255,140/255,140/255)
+		local thumbColor = Environment.Settings.Theme.ScrollThumb
+		local thumbSelectColor = Environment.Settings.Theme.ThumbSelect
 		button1.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement and not buttonPress and newMt:CanScrollUp() then button1.BackgroundTransparency = 0.8 end
 			if input.UserInputType ~= Enum.UserInputType.MouseButton1 or not newMt:CanScrollUp() then return end
@@ -343,7 +307,7 @@ local ScrollBar do
 		end)
 
 		scrollThumb.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement and not thumbPress then scrollThumb.BackgroundTransparency = 0.2 scrollThumb.BackgroundColor3 = thumbSelectColor end
+			if input.UserInputType == Enum.UserInputType.MouseMovement and not thumbPress then scrollThumb.BackgroundTransparency = 0.2 Environment.SetColor(scrollThumb,"BackgroundColor3",thumbSelectColor) end
 			if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
 
 			local dir = hor and "X" or "Y"
@@ -361,7 +325,7 @@ local ScrollBar do
 				if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
 				releaseEvent:Disconnect()
 				if mouseEvent then mouseEvent:Disconnect() end
-				if f.checkMouseInGui(scrollThumb) then scrollThumb.BackgroundTransparency = 0.2 else scrollThumb.BackgroundTransparency = 0 scrollThumb.BackgroundColor3 = thumbColor end
+				if f.checkMouseInGui(scrollThumb) then scrollThumb.BackgroundTransparency = 0.2 else scrollThumb.BackgroundTransparency = 0 Environment.SetColor(scrollThumb,"BackgroundColor3",thumbColor) end
 				thumbPress = false
 			end)
 			newMt:Update()
@@ -384,7 +348,7 @@ local ScrollBar do
 			end)
 		end)
 		scrollThumb.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement and not thumbPress then scrollThumb.BackgroundTransparency = 0 scrollThumb.BackgroundColor3 = thumbColor end
+			if input.UserInputType == Enum.UserInputType.MouseMovement and not thumbPress then scrollThumb.BackgroundTransparency = 0 Environment.SetColor(scrollThumb,"BackgroundColor3",thumbColor) end
 		end)
 		scrollThumbFrame.InputBegan:Connect(function(input)
 			if input.UserInputType ~= Enum.UserInputType.MouseButton1 or f.checkMouseInGui(scrollThumb) then return end
@@ -429,15 +393,15 @@ local ScrollBar do
 		local function texture(self,data)
 			thumbColor = data.ThumbColor or Color3.new(0,0,0)
 			thumbSelectColor = data.ThumbSelectColor or Color3.new(0,0,0)
-			scrollThumb.BackgroundColor3 = data.ThumbColor or Color3.new(0,0,0)
-			newFrame.BackgroundColor3 = data.FrameColor or Color3.new(0,0,0)
-			button1.BackgroundColor3 = data.ButtonColor or Color3.new(0,0,0)
-			button2.BackgroundColor3 = data.ButtonColor or Color3.new(0,0,0)
+			Environment.SetColor(scrollThumb,"BackgroundColor3",data.ThumbColor or Color3.new(0,0,0))
+			Environment.SetColor(newFrame,"BackgroundColor3",data.FrameColor or Color3.new(0,0,0))
+			Environment.SetColor(button1,"BackgroundColor3",data.ButtonColor or Color3.new(0,0,0))
+			Environment.SetColor(button2,"BackgroundColor3",data.ButtonColor or Color3.new(0,0,0))
 			for i,v in pairs(button1.Arrow:GetChildren()) do
-				v.BackgroundColor3 = data.ArrowColor or Color3.new(0,0,0)
+				Environment.SetColor(v,"BackgroundColor3",data.ArrowColor or Color3.new(0,0,0))
 			end
 			for i,v in pairs(button2.Arrow:GetChildren()) do
-				v.BackgroundColor3 = data.ArrowColor or Color3.new(0,0,0)
+				Environment.SetColor(v,"BackgroundColor3",data.ArrowColor or Color3.new(0,0,0))
 			end
 		end
 		newMt.Texture = texture
@@ -474,11 +438,11 @@ local ScrollBar do
 			--ThumbSelectColor = Color3.new(140/255,140/255,140/255),
 			--ButtonColor = Color3.new(163/255,162/255,165/255),
 			--ArrowColor = Color3.new(220/255,220/255,220/255)
-			ThumbColor = Color3.fromRGB(60,60,60),
-			ThumbSelectColor = Color3.fromRGB(75,75,75),
-			ArrowColor = Color3.new(1,1,1),
-			FrameColor = Color3.fromRGB(40,40,40),
-			ButtonColor = Color3.fromRGB(75,75,75)
+			ThumbColor = Environment.Settings.Theme.Button,
+			ThumbSelectColor = Environment.Settings.Theme.Highlight,
+			ArrowColor = Environment.Settings.Theme.Arrow,
+			FrameColor = Environment.Settings.Theme.ButtonPress,
+			ButtonColor = Environment.Settings.Theme.Highlight,
 		})
 		update()
 		return newMt
