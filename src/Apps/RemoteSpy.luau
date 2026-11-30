@@ -109,12 +109,12 @@ module.NewSpy = function()
 	RemoteSpy.Local.Gui.TextSize = 18
 
 	local Explorer_Container : Frame = Frame.new(RemoteSpy.Window.GuiElems.Content)
-	Explorer_Container.BackgroundColor3 = Environment.Settings.Theme.Main3
+	Environment.SetColor(Explorer_Container.Gui,"BackgroundColor3", Environment.Settings.Theme.Main3)
 	Explorer_Container.Position = UDim2.new(0,5,0,5)
 	Explorer_Container.Size = UDim2.new(0,200,1,-10)
 
 	local SExplorer_Container : Frame = Frame.new(RemoteSpy.Window.GuiElems.Content)
-	SExplorer_Container.BackgroundColor3 = Environment.Settings.Theme.Main3
+	Environment.SetColor(SExplorer_Container.Gui,"BackgroundColor3",Environment.Settings.Theme.Main3)
 	SExplorer_Container.Position = UDim2.new(0,320,0,5)
 	SExplorer_Container.Size = UDim2.new(0,200,1,-10)
 
@@ -177,9 +177,9 @@ module.NewSpy = function()
 	RemoteSpy.Explorer.NodeSelectionChanged:Connect(updateSExplorer)
 
 	RemoteSpy.SetLogType = function(type_ : string)
-		RemoteSpy.Incoming.Gui.BackgroundColor3 = type_ == "Incoming" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button
-		RemoteSpy.Outgoing.Gui.BackgroundColor3 = type_ == "Outgoing" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button
-		RemoteSpy.Local.Gui.BackgroundColor3 = type_ == "Local" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button
+		Environment.SetColor(RemoteSpy.Incoming.Gui,"BackgroundColor3",type_ == "Incoming" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button)
+		Environment.SetColor(RemoteSpy.Outgoing.Gui,"BackgroundColor3",type_ == "Outgoing" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button)
+		Environment.SetColor(RemoteSpy.Local.Gui,"BackgroundColor3",type_ == "Local" and Environment.Settings.Theme.Menu or Environment.Settings.Theme.Button)
 
 		RemoteSpy.LogType = type_
 		RemoteSpy.Explorer.Refresh()
@@ -338,7 +338,7 @@ module.NewSpy = function()
 					RemoteSpy.Log(b, "Local", args, nil,{})
 				end)
 			elseif b.ClassName == "BindableFunction" and Environment.Functions.Support.getcallbackvalue then
-				local original = Environment.Functions.Support.getcallbackvalue(b, "OnInvoke")
+				local original = Environment.Functions.getcallbackvalue(b, "OnInvoke")
 				b.OnInvoke = function(...)
 					local args = {...}
 					RemoteSpy.Log(b, "Local", args, nil,{})
@@ -396,7 +396,7 @@ module.NewSpy = function()
 					RemoteSpy.Log(b, "Incoming", args, nil,info)
 				end)
 			elseif b.ClassName == "RemoteFunction" and Environment.Functions.Support.getcallbackvalue then
-				local original = Environment.Functions.Support.getcallbackvalue(b, "OnClientInvoke")
+				local original = Environment.Functions.getcallbackvalue(b, "OnClientInvoke")
 				b.OnClientInvoke = function(...)
 					local args = {...}
 					local info = {
