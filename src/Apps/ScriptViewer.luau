@@ -9,13 +9,13 @@ module.NewTab = function()
 	local elems = {}
 	elems["Frame"] = Instance.new("Frame")
 	elems["Frame"].Size = UDim2.new(0,56,0,18)
-	elems["Frame"].BackgroundColor3 = Environment.Settings.Theme.Outline1
+	Environment.SetColor(elems["Frame"],"BackgroundColor3",Environment.Settings.Theme.Outline1)
 	elems["Frame"].BorderSizePixel = 0
 	elems["TextButton"] = Instance.new("TextButton")
 	elems["TextButton"].BackgroundTransparency = 1
 	elems["TextButton"].Position = UDim2.new(0, 0, 0, 0)
 	elems["TextButton"].Size = UDim2.new(1,-16, 1,0)
-	elems["TextButton"].TextColor3 = Environment.Settings.Theme.Text
+	Environment.SetColor(elems["TextButton"],"TextColor3",Environment.Settings.Theme.Text)
 	elems["TextButton"].Parent = elems["Frame"]
 	elems["TextButton"].FontFace = Font.fromName("SourceSansPro")
 	elems["TextButton"].TextSize = 14
@@ -41,10 +41,10 @@ module.NewTab = function()
 		Update = Update,
 	},{__newindex = function(s,k,v)
 		rawset(s,k,v)
-		Update()
+		new.Update()
 		return nil
 	end,})
-	Update()
+	new.Update()
 	return new
 end
 
@@ -69,13 +69,13 @@ module.NewScriptViewer = function()
 	copyButton.Position = UDim2.new(0.0, 0, 1, -20)
 	copyButton.Size = UDim2.new(0.25, 0, 0, 20)
 	copyButton.Text = "Copy To Clipboard"
-	copyButton.TextColor3 = Color3.new(1, 1, 1)
+	Environment.SetColor(copyButton,"TextColor3",Environment.Settings.Theme.Text)
 	copyButton.BorderSizePixel = 0
 	copyButton.BackgroundTransparency = 1
 	copyButton.MouseButton1Click:Connect(function()
 		for _, tab in Tabs do
 			if tab.Selected ~= true then continue end	
-		
+
 			pcall(Environment.Functions.setclipboard, tab.Source)
 			return
 		end
@@ -86,7 +86,7 @@ module.NewScriptViewer = function()
 	execButton.Position = UDim2.new(0.25,0,1,-20)
 	execButton.Size = UDim2.new(0.25, 0, 0, 20)
 	execButton.Text = "Execute"
-	execButton.TextColor3 = Color3.new(1, 1, 1)
+	Environment.SetColor(execButton,"TextColor3",Environment.Settings.Theme.Text)
 	execButton.BorderSizePixel = 0
 	execButton.BackgroundTransparency = 1
 	execButton.TextXAlignment = Enum.TextXAlignment.Center
@@ -96,17 +96,21 @@ module.NewScriptViewer = function()
 			local s,f = pcall(loadstring, tab.Source)
 			if s then
 				f()
+			else
+				task.spawn(function()
+					error(f)
+				end)
 			end
 			return
 		end
 	end)
-	
+
 	local saveButton = Instance.new("TextButton", window.GuiElems.Content)
 	saveButton.BackgroundTransparency = 1
 	saveButton.Size = UDim2.new(0.25, 0, 0, 20)
 	saveButton.Position = UDim2.new(0.5, 0, 1, -20)
 	saveButton.Text = "Save To File"
-	saveButton.TextColor3 = Color3.new(1, 1, 1)
+	Environment.SetColor(saveButton,"TextColor3",Environment.Settings.Theme.Text)
 	saveButton.TextXAlignment = Enum.TextXAlignment.Center
 	saveButton.MouseButton1Click:Connect(function()
 		--  use SSI
@@ -119,11 +123,11 @@ module.NewScriptViewer = function()
 			Environment.Functions.writefile(path,tab.Source)
 			return
 		end
-		
+
 	end)
 	local selectionLine = Instance.new("Frame")
 	selectionLine.Size = UDim2.new(0,10,0,1)
-	selectionLine.BackgroundColor3 = Color3.new(1, 1, 1)
+	Environment.SetColor(selectionLine,"BackgroundColor3",Environment.Settings.Theme.Text)
 	selectionLine.BorderSizePixel = 0
 	selectionLine.Position = UDim2.new(0,0,0,18)
 	selectionLine.Name = "SLine"
@@ -131,7 +135,7 @@ module.NewScriptViewer = function()
 	selectionLine.ZIndex = 2
 	local function addNewTab(Script: LocalScript | ModuleScript)
 		local newTab = module.NewTab()
-		
+
 		newTab.Text = Script.Name
 		newTab.Gui.Parent = window.GuiElems.Content
 		local old = newTab.Update
@@ -151,7 +155,7 @@ module.NewScriptViewer = function()
 			first = false
 			newTab.Gui.Position = UDim2.new(0,xoffset,0,1)
 			--Enviorment.TweenS:Create(new.Gui,TweenInfo.new(0.25),{Position = UDim2.new(0,xoffset,0,1)}):Play()
-			
+
 		end
 		for _, tab in Tabs do
 			tab.Selected = false
@@ -159,7 +163,7 @@ module.NewScriptViewer = function()
 		newTab.Script = Script
 		newTab.Modifiable = false
 		newTab.Selected = true
-		local decomp =  Environment.Functions.decompile(Script)
+		local decomp =  Environment.decompile(Script)
 		if decomp == nil then
 			decomp = "--[[No usable bytecode available]]"
 		end
@@ -168,17 +172,17 @@ module.NewScriptViewer = function()
 		newTab.Hook = Hook
 		Hook()
 		new.Frame:SetText(newTab.Source)
-		
+
 		local x = newTab.Gui.Position.X.Offset + newTab.Gui.Size.X.Offset
 		if x > new.Window.GuiElems.Content.AbsoluteSize.X then
-			
+
 			idx = #Tabs
 			if Tabs[idx] then
 				Tabs[idx].Gui:Destroy()
 			end
 			Hook()
 		end
-		
+
 		Tabs[idx] = newTab
 		newTab.Gui.Close.Activated:Connect(function()
 			table.remove(Tabs,idx)
@@ -195,7 +199,7 @@ module.NewScriptViewer = function()
 			if Tabs[idx] then
 				Tabs[idx].Selected = true
 			end
-			
+
 		end)
 		newTab.GuiElems.TextButton.Activated:Connect(function()
 			for _, tab in Tabs do
@@ -203,9 +207,9 @@ module.NewScriptViewer = function()
 			end
 			newTab.Selected = true
 		end)
-		
-		
-		
+
+
+
 	end
 	new.ViewScript = function(Script: LocalScript | ModuleScript)
 		task.spawn(function() window:Show() end)
