@@ -24,7 +24,8 @@ local s = {
 		local Signal = require(script.Parent.Modules.Signal)
 		local LoadSettings = {
 			Beta = Environment.IsStudio,
-			UsePluginAPI = true
+			UsePluginAPI = true,
+			WrapErrors = true,
 		}
 		
 		local IconMap = require(script.Parent.UI.Base.IconMap)
@@ -41,37 +42,46 @@ local s = {
 		Environment.LargeIcons:SetDict({
 			Explorer = 0, Properties = 1, Script_Viewer = 2, Watcher = 3, Output = 4, ScriptEdit = 5, Book = 6, Executor = 7, Object = 8, Honey = 9 })
 		
-		
+		local hidden = Environment.GetHidden()
+		local t2 = tick()
 		Intro.SetProgress("Fetching API",1/(AppsL + 2)*1)
-		Environment.API = Environment.FetchAPI()
+		hidden.API = Environment.FetchAPI()
 		Intro.SetProgress("Fetching RMD",1/(AppsL + 2)*2)
-		Environment.RMD = Environment.FetchRMD()
+		hidden.RMD = Environment.FetchRMD()
+		print("API/RMD took " ,tick() - t2)
 		for i,v  in script.Parent.Apps:GetChildren() do
 			Intro.SetProgress("Loading App: " .. v.Name,1/(AppsL + 2)*(i+2))
+			local t = tick()
 			local result = {}
 			
 			local content = require(v)
 			if content.Beta and LoadSettings.Beta ~= true then
 				Intro.SetProgress("Skipped App: " .. v.Name,1/(AppsL+2)*(i+2))
-				task.wait(0.25)
 				continue
 			end
 			
 			if Environment.IsStudio then
-				result = table.pack(true,content.Init())
+				if LoadSettings.WrapErrors then
+					result = table.pack(pcall(content.Init))
+				else
+					result = {true,content.Init()}
+				end
+				
 			else
 				result = table.pack(pcall(content.Init))
 			end
 			
-			Apps[v.Name] = result[2];
+			
 
 			if result[1] ~= true then
+				Apps[v.Name] = result[1];
 				Intro.SetProgress("Failed Loading App: " .. v.Name,1/(AppsL+2)*(i+2))
-				Environment.dbg.warn("Error: " .. result[2]);
+				Environment.dbg.warn("Error while loading " .. v.Name .. ": " .. result[2]);
 				task.wait(5)
 			else
+				Apps[v.Name] = result[2];
 				Intro.SetProgress("Loaded App: " .. v.Name,1/(AppsL+2)*(i+2))
-				task.wait(0.25)
+				print(v.Name .. " took ", tick() - t)
 			end
 
 		end
@@ -190,13 +200,13 @@ local s = {
 			MainMenu.OpenButton.MainFrame.AppsFrame.Size = UDim2.new(0,Environment.Settings.Loader.WideMenu == true and 300 - 2 or 222,1,-25)
 		end
 		local CreateMainGui = function()
-			local gui = create({
+			local gui = Environment.create({
 				{1,"ScreenGui",{IgnoreGuiInset=true,Name="MainMenu",}},
-				{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderSizePixel=0,Font=4,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,2),Size=UDim2.new(0,64,0,32),Text="Dex++++",TextColor3=Color3.new(1,1,1),TextSize=16,TextTransparency=0.20000000298023,}},
+				{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=Environment.Settings.Theme.Main2,BorderSizePixel=0,Font=4,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,2),Size=UDim2.new(0,64,0,32),Text="Dex++++",TextColor3=Color3.new(1,1,1),TextSize=16,TextTransparency=0.20000000298023,}},
 				{3,"UICorner",{CornerRadius=UDim.new(0,4),Parent={2},}},
 				{4,"Frame",{
 					AnchorPoint=Vector2.new(0.5,0),
-					BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),
+					BackgroundColor3=Environment.Settings.Theme.Main2,
 					ClipsDescendants=true,
 					Name="MainFrame",
 					Parent={2},
@@ -205,10 +215,10 @@ local s = {
 						
 				}}, -- 224
 				{5,"UICorner",{CornerRadius=UDim.new(0,4),Parent={4},}},
-				{6,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-24),Size=UDim2.new(1,0,0,24),}},
+				{6,"Frame",{BackgroundColor3=Environment.Settings.Theme.Main1,Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-24),Size=UDim2.new(1,0,0,24),}},
 				{7,"UICorner",{CornerRadius=UDim.new(0,4),Parent={6},}},
-				{8,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,4),}},
-				{9,"Frame",{BackgroundColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,0,0,-1),Size=UDim2.new(1,0,0,1),}},
+				{8,"Frame",{BackgroundColor3=Environment.Settings.Theme.Main1,BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,4),}},
+				{9,"Frame",{BackgroundColor3=Environment.Settings.Theme.Outline1,BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,0,0,-1),Size=UDim2.new(1,0,0,1),}},
 				{10,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Settings",Parent={6},Position=UDim2.new(1,-48,0,0),Size=UDim2.new(0,24,1,0),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
 				{11,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6578871732",ImageTransparency=0.20000000298023,Name="Icon",Parent={10},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),}},
 				{12,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Information",Parent={6},Position=UDim2.new(1,-24,0,0),Size=UDim2.new(0,24,1,0),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
@@ -218,7 +228,7 @@ local s = {
 					AnchorPoint=Vector2.new(0.5,0),
 					BackgroundColor3=Color3.new(1,1,1),
 					BackgroundTransparency=1,
-					BorderColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),
+					BorderColor3=Environment.Settings.Theme.Outline1,
 					BorderSizePixel=0,
 					Name="AppsFrame",
 					Parent={4},
@@ -229,10 +239,10 @@ local s = {
 				{15,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="Container",Parent={14},Position=UDim2.new(0,7,0,8),Size=UDim2.new(1,-14,0,2),}},
 				{16,"UIGridLayout",{CellSize=UDim2.new(0,66,0,74),Parent={15},SortOrder=2,}},
 				{17,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="App",Parent={1},Size=UDim2.new(0,100,0,100),Visible=false,}},
-				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.2352941185236,0.2352941185236,0.2352941185236),BorderSizePixel=0,Font=3,Name="Main",Parent={17},Size=UDim2.new(1,0,0,60),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Environment.Settings.Theme.Button,BorderSizePixel=0,Font=3,Name="Main",Parent={17},Size=UDim2.new(1,0,0,60),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
 				{19,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6579106223",ImageRectSize=Vector2.new(32,32),Name="Icon",Parent={18},Position=UDim2.new(0.5,-16,0,4),ScaleType=4,Size=UDim2.new(0,32,0,32),}},
 				{20,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="AppName",Parent={18},Position=UDim2.new(0,2,0,38),Size=UDim2.new(1,-4,1,-40),Text="Explorer",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.10000000149012,TextTruncate=1,TextWrapped=true,TextYAlignment=0,}},
-				{21,"Frame",{BackgroundColor3=Color3.new(0,0.66666668653488,1),BorderSizePixel=0,Name="Highlight",Parent={18},Position=UDim2.new(0,0,1,-2),Size=UDim2.new(1,0,0,2),}},
+				{21,"Frame",{BackgroundColor3=Environment.Settings.Theme.ListSelection4,BorderSizePixel=0,Name="Highlight",Parent={18},Position=UDim2.new(0,0,1,-2),Size=UDim2.new(1,0,0,2),}},
 			})
 			Main.MainGui = gui
 			Main.AppsFrame = gui.OpenButton.MainFrame.AppsFrame
@@ -262,6 +272,9 @@ local s = {
 			end)
 			openButton.MainFrame.BottomFrame.Settings.Activated:Connect(function()
 				Apps.Settings.Window:ShowAndFocus()
+			end)
+			openButton.MainFrame.BottomFrame.Information.Activated:Connect(function()
+				Apps.Credits.Window:ShowAndFocus()
 			end)
 			-- Create Main Apps
 			Main.CreateApp({Name = "Explorer", IconMap = Environment.LargeIcons, Icon = "Explorer", Open = true, Window = Apps.Explorer.Window})
@@ -319,10 +332,9 @@ local s = {
 			_G.Dex = PluginAPI
 		end
 		Environment.PluginAPI = PluginAPI
-		Apps.Explorer.Window:Show({ Align = "right", Pos = 1, Size = 0.5, Silent = true })
-		Apps.Properties.Window:Show({ Align = "right", Pos = 2, Size = 0.5, Silent = true })
+		Apps.Explorer.Window:Show({ Align = "right", Pos = 1, Size = 0.5, Silent = false })
+		Apps.Properties.Window:Show({ Align = "right", Pos = 2, Size = 0.5, Silent = false })
 		Intro.SetProgress("Done",1)
-		task.wait(1)
 		Intro.Close()
 	end
 }
