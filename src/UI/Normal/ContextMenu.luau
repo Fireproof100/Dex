@@ -1,11 +1,9 @@
--- TODO: Theme
 local Lib = require(script.Parent.Parent.Parent.Modules.Environment)()
-local Players: Players, TextService: TextService, UserInputService: UserInputService = Lib.Players,Lib.TextService,Lib.UIS
+local Players: Players, TextService: TextService, UserInputService: UserInputService = Lib.Players, Lib.TextService, Lib.UIS
 local funcs = {}
-local mouse
 
 local function createGui(self)
-	local contextGui = create({
+	local contextGui = Lib.create({
 		{ 1, "ScreenGui", { DisplayOrder = 1000000, Name = "Context", ZIndexBehavior = 1 } },
 		{
 			2,
@@ -91,7 +89,7 @@ local function createGui(self)
 				Position = UDim2.new(0, 4, 0, 0),
 				Size = UDim2.new(1, -8, 0, 18),
 				Text = "",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -218,23 +216,31 @@ local function createGui(self)
 				Position = UDim2.new(0, 2, 0.5, 0),
 				Size = UDim2.new(1, -4, 1, 0),
 				Text = "Objects",
-				TextColor3 = Color3.new(1, 1, 1),
+				TextColor3 = Lib.Settings.Theme.Text,
 				TextSize = 14,
 				TextTransparency = 0.60000002384186,
 				TextXAlignment = 0,
 				Visible = false,
 			},
 		},
+
+
 	})
+	local arrow = Lib.buttonArrows(16,4,"right")
+	arrow.Name = "Arrow"
+	arrow.Parent = contextGui.Entry
+	arrow.Position = UDim2.new(1, -18, 0, 2)
+
 	self.GuiElems.Main = contextGui.Main
 	self.GuiElems.List = contextGui.Main.Container.List
 	self.GuiElems.Entry = contextGui.Entry
 	self.GuiElems.Divider = contextGui.Divider
 	self.GuiElems.SearchFrame = contextGui.Main.Container.SearchFrame
 	self.GuiElems.SearchBar = self.GuiElems.SearchFrame.SearchContainer.SearchBox
-	--require(script.Parent.ViewportTextBox).convert(self.GuiElems.SearchBar)
 
 	self.GuiElems.SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
+		self:CloseSubMenu()
+
 		local lower, find = string.lower, string.find
 		local searchText = lower(self.GuiElems.SearchBar.Text)
 		local items = self.Items
@@ -280,6 +286,124 @@ local function createGui(self)
 	return contextGui
 end
 
+local new 
+
+local function populateFromTable(menu, list)
+	for _, entry in list do
+		if entry.Divider then
+			menu:AddDivider(entry.Text)
+		else
+			menu:Add(entry)
+		end
+	end
+end
+
+local function resolveSubMenu(self, item)
+	local source = item.SubMenu
+	if not source then
+		return nil
+	end
+
+
+	if type(source) == "table" and source.Show then
+		source:ApplyTheme(self.Theme)
+		return source
+	end
+
+
+	if type(source) == "function" then
+		local sub = item._SubMenuInstance or new()
+		sub:Clear()
+		sub.Iconless = self.Iconless
+		sub.Width = self.Width
+		sub:ApplyTheme(self.Theme)
+
+		local returned = source(sub)
+		if type(returned) == "table" then
+			populateFromTable(sub, returned)
+		end
+
+		item._SubMenuInstance = sub
+		return sub
+	end
+
+	if type(source) == "table" then
+		if not item._SubMenuInstance then
+			local sub = new()
+			sub.Iconless = self.Iconless
+			sub.Width = self.Width
+			sub:ApplyTheme(self.Theme)
+			populateFromTable(sub, source)
+			item._SubMenuInstance = sub
+		else
+			item._SubMenuInstance:ApplyTheme(self.Theme)
+		end
+		return item._SubMenuInstance
+	end
+
+	return nil
+end
+
+funcs.GetRoot = function(self)
+	local current = self
+	while current.ParentMenu do
+		current = current.ParentMenu
+	end
+	return current
+end
+
+funcs.IsMouseInTree = function(self)
+	if Lib.CheckMouseInGui(self.GuiElems.Main) then
+		return true
+	end
+	if self.ActiveSubMenu and self.ActiveSubMenu:IsMouseInTree() then
+		return true
+	end
+	return false
+end
+
+funcs.CloseSubMenu = function(self)
+	if self.ActiveSubMenu then
+		self.ActiveSubMenu:Hide()
+		self.ActiveSubMenu = nil
+	end
+	if self.ActiveSubMenuEntry then
+		self.ActiveSubMenuEntry.BackgroundTransparency = 1
+		self.ActiveSubMenuEntry = nil
+	end
+end
+
+funcs.OpenSubMenu = function(self, item, entry)
+	local subMenu = resolveSubMenu(self, item)
+	if not subMenu then
+		return
+	end
+	if self.ActiveSubMenu == subMenu and self.ActiveSubMenuEntry == entry then
+		return
+	end
+
+	self:CloseSubMenu()
+
+	self.ActiveSubMenu = subMenu
+	self.ActiveSubMenuEntry = entry
+	entry.BackgroundTransparency = 0
+	subMenu.ParentMenu = self
+
+	local main = self.GuiElems.Main
+	local mouse = Lib.LocalPlayer:GetMouse()
+	local maxX = mouse.ViewSizeX
+
+	local subX = main.AbsolutePosition.X + main.AbsoluteSize.X - 2
+	if subX + subMenu.Width > maxX then
+		subX = main.AbsolutePosition.X - subMenu.Width + 2
+	end
+
+	local subY = entry.AbsolutePosition.Y - 3
+
+	subMenu.ReverseYOffset = -entry.AbsoluteSize.Y
+	subMenu:Show(subX, subY)
+end
+
 funcs.Add = function(self, item)
 	local newItem = {
 		Name = item.Name or "Item",
@@ -291,6 +415,10 @@ funcs.Add = function(self, item)
 		DisabledIcon = item.DisabledIcon or "",
 		IconMap = item.IconMap,
 		OnRightClick = item.OnRightClick,
+		NoHide = item.NoHide,
+		SubMenu = item.SubMenu,
+		IconSize = item.IconSize,
+		DisabledIconSize = item.DisabledIconSize,
 	}
 	if self.QueuedDivider then
 		local text = self.QueuedDividerText and #self.QueuedDividerText > 0
@@ -324,6 +452,10 @@ funcs.Register = function(self, name, item)
 		DisabledIcon = item.DisabledIcon or "",
 		IconMap = item.IconMap,
 		OnRightClick = item.OnRightClick,
+		NoHide = item.NoHide,
+		SubMenu = item.SubMenu,
+		IconSize = item.IconSize,
+		DisabledIconSize = item.DisabledIconSize,
 	}
 end
 
@@ -345,12 +477,15 @@ funcs.QueueDivider = function(self, text)
 end
 
 funcs.Clear = function(self)
+	self:CloseSubMenu()
 	self.Items = {}
 	self.Updated = nil
 end
 
 funcs.Refresh = function(self)
-	for i, v in self.GuiElems.List:GetChildren() do
+	self:CloseSubMenu()
+
+	for _, v in self.GuiElems.List:GetChildren() do
 		if not v:IsA("UIListLayout") then
 			v:Destroy()
 		end
@@ -367,12 +502,12 @@ funcs.Refresh = function(self)
 		local item = items[i]
 		if item.Divider then
 			local newDivider = dividerFrame:Clone()
-			newDivider.Line.BackgroundColor3 = self.Theme.DividerColor
+			Lib.SetColor(newDivider.Line, "BackgroundColor3", self.Theme.DividerColor)
 			if item.Text then
 				newDivider.Size = UDim2.new(1, 0, 0, 20)
 				newDivider.Line.Position = UDim2.new(0, item.TextSize, 0.5, 0)
 				newDivider.Line.Size = UDim2.new(1, -item.TextSize, 0, 1)
-				newDivider.DividerName.TextColor3 = self.Theme.TextColor
+				Lib.SetColor(newDivider.DividerName, "TextColor3", self.Theme.TextColor)
 				newDivider.DividerName.Text = item.Text
 				newDivider.DividerName.Visible = true
 			end
@@ -381,26 +516,41 @@ funcs.Refresh = function(self)
 			newDivider.Parent = contextList
 		else
 			local newEntry = entryFrame:Clone()
-			newEntry.BackgroundColor3 = self.Theme.HighlightColor
-			newEntry.EntryName.TextColor3 = self.Theme.TextColor
+			local hasSubMenu = item.SubMenu ~= nil
+			Lib.SetColor(newEntry, "BackgroundColor3", self.Theme.HighlightColor)
+			Lib.SetColor(newEntry.EntryName, "TextColor3", self.Theme.TextColor)
 			newEntry.EntryName.Text = item.Name
 			newEntry.Shortcut.Text = item.Shortcut
+			newEntry.Shortcut.Visible = not hasSubMenu
+			newEntry.Arrow.Visible = hasSubMenu
+			Lib.SetColor(newEntry.Arrow, "BackgroundColor3", self.Theme.TextColor)
+
 			if item.Disabled then
-				newEntry.EntryName.TextColor3 = Color3.new(150 / 255, 150 / 255, 150 / 255)
-				newEntry.Shortcut.TextColor3 = Color3.new(150 / 255, 150 / 255, 150 / 255)
+				local disabledColor = Color3.new(150 / 255, 150 / 255, 150 / 255)
+				newEntry.EntryName.TextColor3 = disabledColor
+				newEntry.Shortcut.TextColor3 = disabledColor
+				newEntry.Arrow.BackgroundColor3 = disabledColor
 			end
 
 			if self.Iconless then
 				newEntry.EntryName.Position = UDim2.new(0, 2, 0, 0)
-				newEntry.EntryName.Size = UDim2.new(1, -4, 0, 20)
+				newEntry.EntryName.Size = UDim2.new(1, hasSubMenu and -18 or -4, 0, 20)
 				newEntry.Icon.Visible = false
 			else
 				local iconIndex = item.Disabled and item.DisabledIcon or item.Icon
+				local iconSize = item.Disabled and item.DisabledIconSize or item.IconSize
 				if item.IconMap then
 					if type(iconIndex) == "number" then
 						item.IconMap:Display(newEntry.Icon, iconIndex)
 					elseif type(iconIndex) == "string" then
 						item.IconMap:DisplayByKey(newEntry.Icon, iconIndex)
+					elseif typeof(iconIndex) == "Vector2" then
+						newEntry.Icon.ImageRectOffset = iconIndex or newEntry.Icon.ImageRectOffset
+						newEntry.Icon.Image = item.IconMap
+					end
+					if typeof(iconSize) == "Vector2" then
+						newEntry.Icon.ImageRectSize = iconSize
+						newEntry.Icon.Image = item.IconMap
 					end
 				elseif type(iconIndex) == "string" then
 					newEntry.Icon.Image = iconIndex
@@ -412,8 +562,12 @@ funcs.Refresh = function(self)
 					newEntry.MouseButton1Click:Connect(function()
 						item.OnClick(item.Name)
 						if not item.NoHide then
-							self:Hide()
+							self:GetRoot():Hide()
 						end
+					end)
+				elseif hasSubMenu then
+					newEntry.MouseButton1Click:Connect(function()
+						self:OpenSubMenu(item, newEntry)
 					end)
 				end
 
@@ -421,21 +575,64 @@ funcs.Refresh = function(self)
 					newEntry.MouseButton2Click:Connect(function()
 						item.OnRightClick(item.Name)
 						if not item.NoHide then
-							self:Hide()
+							self:GetRoot():Hide()
 						end
 					end)
 				end
 			end
 
 			newEntry.InputBegan:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseMovement then
-					newEntry.BackgroundTransparency = 0
+				if input.UserInputType ~= Enum.UserInputType.MouseMovement then
+					return
+				end
+
+				newEntry.BackgroundTransparency = 0
+				self._HoverToken = (self._HoverToken or 0) + 1
+				local token = self._HoverToken
+
+				if item.Disabled then
+					if self.ActiveSubMenu then
+						task.delay(0.12, function()
+							if self._HoverToken == token and self.Gui.Parent and self.ActiveSubMenu and not self.ActiveSubMenu:IsMouseInTree() then
+								self:CloseSubMenu()
+							end
+						end)
+					end
+					return
+				end
+
+				if item.OnHover then
+					item.OnHover(item.Name)
+				end
+
+				if hasSubMenu then
+					if self.ActiveSubMenu and self.ActiveSubMenuEntry ~= newEntry then
+						task.delay(0.12, function()
+							if self._HoverToken == token and self.Gui.Parent then
+								if self.ActiveSubMenu and self.ActiveSubMenu:IsMouseInTree() then
+									return
+								end
+								self:OpenSubMenu(item, newEntry)
+							end
+						end)
+					elseif not self.ActiveSubMenu then
+						self:OpenSubMenu(item, newEntry)
+					end
+				elseif self.ActiveSubMenu then
+					task.delay(0.12, function()
+						if self._HoverToken == token and self.Gui.Parent and self.ActiveSubMenu and not self.ActiveSubMenu:IsMouseInTree() then
+							self:CloseSubMenu()
+						end
+					end)
 				end
 			end)
 
 			newEntry.InputEnded:Connect(function(input)
 				if input.UserInputType == Enum.UserInputType.MouseMovement then
-					newEntry.BackgroundTransparency = 1
+
+					if self.ActiveSubMenuEntry ~= newEntry then
+						newEntry.BackgroundTransparency = 1
+					end
 				end
 			end)
 
@@ -448,6 +645,8 @@ funcs.Refresh = function(self)
 end
 
 funcs.Show = function(self, x, y)
+	self:CloseSubMenu()
+
 	-- Initialize Gui
 	local elems = self.GuiElems
 	elems.SearchFrame.Visible = self.SearchEnabled
@@ -459,7 +658,7 @@ funcs.Show = function(self, x, y)
 	self.GuiElems.List.CanvasPosition = Vector2.new(0, 0)
 
 	if not self.Updated then
-		self:Refresh() -- Create entries
+		self:Refresh()
 	end
 
 	-- Vars
@@ -474,11 +673,11 @@ funcs.Show = function(self, x, y)
 	end
 	elems.Main.Position = UDim2.new(0, x, 0, y)
 	elems.Main.Size = UDim2.new(0, self.Width, 0, 0)
-	self.Gui.DisplayOrder = DisplayOrders.Menu
+	self.Gui.DisplayOrder = self.ParentMenu and (self.ParentMenu.Gui.DisplayOrder + 1) or Lib.DisplayOrders.Menu
 	Lib.ShowGui(self.Gui)
 
 	-- Size adjustment
-	local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 6 -- Padding
+	local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 6
 	if self.MaxHeight and toSize > self.MaxHeight then
 		elems.List.CanvasSize = UDim2.new(0, 0, 0, toSize - 6)
 		toSize = self.MaxHeight
@@ -489,23 +688,24 @@ funcs.Show = function(self, x, y)
 		reverseY = true
 	end
 
-	-- Close event
+
 	local closable
 	if self.CloseEvent then
 		self.CloseEvent:Disconnect()
+		self.CloseEvent = nil
 	end
-	self.CloseEvent = UserInputService.InputBegan:Connect(function(input)
-		if not closable or input.UserInputType ~= Enum.UserInputType.MouseButton1 then
-			return
-		end
+	if not self.ParentMenu then
+		self.CloseEvent = UserInputService.InputBegan:Connect(function(input)
+			if not closable or input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+				return
+			end
 
-		if not Lib.CheckMouseInGui(elems.Main) then
-			self.CloseEvent:Disconnect()
-			self:Hide()
-		end
-	end)
+			if not self:IsMouseInTree() then
+				self:Hide()
+			end
+		end)
+	end
 
-	-- Resize
 	if reverseY then
 		elems.Main.Position = UDim2.new(0, x, 0, y - (self.ReverseYOffset or 0))
 		local newY = y - toSize - (self.ReverseYOffset or 0)
@@ -537,6 +737,13 @@ funcs.Show = function(self, x, y)
 end
 
 funcs.Hide = function(self)
+	self._HoverToken = (self._HoverToken or 0) + 1
+	self:CloseSubMenu()
+	if self.CloseEvent then
+		self.CloseEvent:Disconnect()
+		self.CloseEvent = nil
+	end
+	self.ParentMenu = nil
 	self.Gui.Parent = nil
 end
 
@@ -548,13 +755,12 @@ funcs.ApplyTheme = function(self, data)
 	theme.TextColor = data.TextColor or Lib.Settings.Theme.Text
 	theme.HighlightColor = data.HighlightColor or Lib.Settings.Theme.Main1
 
-	self.GuiElems.Main.BackgroundColor3 = theme.OutlineColor
-	self.GuiElems.Main.Container.BackgroundColor3 = theme.ContentColor
+	Lib.SetColor(self.GuiElems.Main, "BackgroundColor3", theme.OutlineColor)
+	Lib.SetColor(self.GuiElems.Main.Container, "BackgroundColor3", theme.ContentColor)
 end
 
 local mt = { __index = funcs }
-local function new()
-
+new = function()
 	local obj = setmetatable({
 		Width = 200,
 		MaxHeight = nil,
