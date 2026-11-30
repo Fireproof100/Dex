@@ -7,12 +7,22 @@ module.new = function()
 	Signal.MemberError = function()
 		error("Expected ':' not '.' when calling member function in function " .. debug.info(debug.info(3,"f"),"s") .. " from " .. (getfenv(debug.info(3,"f")).script and getfenv(debug.info(3,"f")).script.Name or "???"))
 	end
+	Signal.Disconnect = function(self)
+		if self ~= Signal then
+			Signal.MemberError()
+		end
+		for i, v in Signal.Connections do
+			if typeof(v) == "table" then
+				v:Disconnect()
+			end
+		end
+	end
 	Signal.Connect = function(self,callback)
 		if self ~= Signal then
 			Signal.MemberError()
 		end
 		local Connection = setmetatable({__type = "Connection"},{__type = "Connection",__metatable = "Locked"})
-		Connection.Signal = Signal
+		Connection.Signal = self
 		Connection.idx = #Signal.Callbacks+1
 		
 		Connection.Signal.Callbacks[Connection.idx] = callback
@@ -25,8 +35,8 @@ module.new = function()
 			if self ~= Connection then
 				Signal.MemberError()
 			end
-			Connection.Signal.Callbacks[Connection.idx] = nil
-			Connection.Signal.Connections[Connection.idx] = nil
+			Connection.Signal.Callbacks[Connection.idx] = "none" -- length is unreliable on tables with nil values 
+			Connection.Signal.Connections[Connection.idx] = "none"
 			Connection.Connected = false
 		end
 		Connection.Disable = function(self)
@@ -76,6 +86,9 @@ module.new = function()
 			if connection == nil then
 				continue
 			end
+			if connection == "none" then
+				continue
+			end
 			if connection.Connected ~= true then
 				continue
 			end
@@ -99,6 +112,9 @@ module.new = function()
 		Signal.Firing = true
 		for _, connection in Signal.Connections do
 			if connection == nil then
+				continue
+			end
+			if connection == "none" then
 				continue
 			end
 			if connection.Connected ~= true then
