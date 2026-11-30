@@ -9,7 +9,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Fireproof100/Dex/refs
 # TO-DOs
 - [x] Rewrite Environment Module
 - [x] Clean up code
-- [ ] Add credits
+- [x] Add credits
 - [x] Console
 - [x] Save Instance Menu
 - [ ] Remote Spy
@@ -30,6 +30,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Fireproof100/Dex/refs
 - [ ] Script Viewer
    - [ ] Autofill
    - [ ] Info Bar
+   - [ ] Context menu
    - [x] Shortcuts
    - [x] Execute Button
   - [x] Tabs
@@ -46,5 +47,6 @@ API.Apps.Explorer.ViewObject(game.Players.LocalPlayer)
 local API = nil
 if getgenv then API = getgenv().Dex end
 if not API then API = _G.Dex end
+API = API.API
 API.Apps.Explorer.ViewObject(game.Players.LocalPlayer)
 ```
