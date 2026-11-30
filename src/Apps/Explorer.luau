@@ -75,7 +75,7 @@ module.InitInsertObject = function(node_list)
 		TextColor = Environment.Settings.Theme.Text,
 		HighlightColor = Environment.Settings.Theme.ButtonHover
 	})
-	context.Iconless = true
+	context.Iconless = false
 	local classes = {}
 	for _, class in pairs(Environment.API.Classes) do
 		local tags = class.Tags
@@ -121,7 +121,8 @@ module.InitInsertObject = function(node_list)
 			context:AddDivider(category)
 			lastCategory = category
 		end
-		context:Add({ Name = class.Name, IconMap = module.ClassIcons, Icon = iconInd, OnClick = onClick })
+		local map_id,pos,size = Functions.GetIcon(class.Name)
+		context:Add({ Name = class.Name, IconMap = map_id, Icon = pos,IconSize = Vector2.new(32,32), OnClick = onClick })
 	end
 	node_list.InsertObjectContext = context
 end
@@ -198,17 +199,17 @@ module.CreateTemplate = function()
 	s.Visible = false
 	s.Name = "RenameBox"
 	s.TextXAlignment = Enum_TextXAlignment_Left
-	s.PlaceholderColor3 = Color3_fromRGB(179, 179, 179)
+	Environment.SetColor(s, "PlaceholderColor3", Environment.Settings.Theme.PlaceholderText)
 	s.ZIndex = 4
 	s.TextSize = 14
-	s.TextColor3 = Color3_fromRGB(255, 255, 255)
-	s.BackgroundColor3 = Environment.Settings.Theme.Main2
+	Environment.SetColor(s, "TextColor3", Environment.Settings.Theme.Text)
+	Environment.SetColor(s, "BackgroundColor3", Environment.Settings.Theme.Main2)
 	s.FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum_FontWeight_Regular, Enum_FontStyle_Normal)
 	s.BorderMode = Enum_BorderMode_Inset
 	s.ClearTextOnFocus = false
 	s.Size = UDim2_new(0, 184, 1, 0)
 	s.Position = UDim2_new(0, 26, 0, 0)
-	s.BorderColor3 = Color3_fromRGB(17, 133, 255)
+	Environment.SetColor(s, "BorderColor3", Environment.Settings.Theme.ListSelection4)
 	s.Text = "Workspace"
 
 	local n = Environment.create({
@@ -248,7 +249,7 @@ module.CreateTemplate = function()
 				Position = UDim2_new(0, 26, 0, 0),
 				Size = UDim2_new(1, -26, 1, 0),
 				Text = "Workspace",
-				TextColor3 = Color3_new(0.86274516582489, 0.86274516582489, 0.86274516582489),
+				TextColor3 = Environment.Settings.Theme.Highlight6,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -419,7 +420,7 @@ module.CreateNode = function(Explorer, index)
 		end
 
 		if indentFrame.BackgroundColor3 ~= targetColor then
-			indentFrame.BackgroundColor3 = targetColor
+			Environment.SetColor(indentFrame, "BackgroundColor3", targetColor)
 		end
 
 		local expandVisible = false
@@ -541,7 +542,7 @@ module.CreateNode = function(Explorer, index)
 			Explorer.HoveredIndex = index
 			local node = Explorer.GetAtIndex(index)
 			if node == nil or node.Selected then return end
-			indentFrame.BackgroundColor3 = Environment.Settings.Theme.Button
+			Environment.SetColor(indentFrame, "BackgroundColor3", Environment.Settings.Theme.Button)
 			indentFrame.BorderSizePixel = 0
 			indentFrame.BackgroundTransparency = 0
 		elseif input.UserInputType == Enum_UserInputType_MouseButton1 then
@@ -592,6 +593,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	local CleanupNodeSubtree
 	local AttachNodeConnections
 	local PruneNodeSubnodes
+	local SyncNilInstances
 
 	DisconnectNodeConnections = function(node)
 		if node._childAddedConn then
@@ -785,7 +787,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		end,
 		GetInstances = function()
 			local inst = game:GetDescendants()
-			if Environment.Functions.getnilinstances then
+			if Environment.Functions.Support.getnilinstances then
 				local nils = Environment.Functions.getnilinstances()
 				local s = #inst
 				for i = 1, #nils do
@@ -802,7 +804,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		end,
 		GetInstancesForSearch = function()
 			local filtered = game:GetDescendants()
-			if Environment.Functions.getnilinstances then
+			if Environment.Functions.Support.getnilinstances then
 				local nils = Environment.Functions.getnilinstances()
 				local s = #filtered
 				for i = 1, #nils do
@@ -828,10 +830,10 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Environment.ShowGui(newGui)
 			local dragOutline = Environment.create({
 				{ 1, "Frame", { BackgroundColor3 = Color3_new(1, 1, 1), BackgroundTransparency = 1, Name = "DragSelect", Size = UDim2_new(1, 0, 1, 0) } },
-				{ 2, "Frame", { BackgroundColor3 = Color3_new(1, 1, 1), BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Size = UDim2_new(1, 0, 0, 1), ZIndex = 2 } },
-				{ 3, "Frame", { BackgroundColor3 = Color3_new(1, 1, 1), BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Position = UDim2_new(0, 0, 1, -1), Size = UDim2_new(1, 0, 0, 1), ZIndex = 2 } },
-				{ 4, "Frame", { BackgroundColor3 = Color3_new(1, 1, 1), BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Size = UDim2_new(0, 1, 1, 0), ZIndex = 2 } },
-				{ 5, "Frame", { BackgroundColor3 = Color3_new(1, 1, 1), BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Position = UDim2_new(1, -1, 0, 0), Size = UDim2_new(0, 1, 1, 0), ZIndex = 2 } },
+				{ 2, "Frame", { BackgroundColor3 = Environment.Settings.Theme.Text, BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Size = UDim2_new(1, 0, 0, 1), ZIndex = 2 } },
+				{ 3, "Frame", { BackgroundColor3 = Environment.Settings.Theme.Text, BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Position = UDim2_new(0, 0, 1, -1), Size = UDim2_new(1, 0, 0, 1), ZIndex = 2 } },
+				{ 4, "Frame", { BackgroundColor3 = Environment.Settings.Theme.Text, BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Size = UDim2_new(0, 1, 1, 0), ZIndex = 2 } },
+				{ 5, "Frame", { BackgroundColor3 = Environment.Settings.Theme.Text, BorderSizePixel = 0, Name = "Line", Parent = { 1 }, Position = UDim2_new(1, -1, 0, 0), Size = UDim2_new(0, 1, 1, 0), ZIndex = 2 } },
 			})
 			dragOutline.Parent = Explorer.NodeContainer
 
@@ -932,6 +934,8 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Explorer.Refresh()
 		end,
 		StartSearch = function(text)
+			Environment.Performance.Start("Explorer_StartSearch(sync)")
+			Environment.Performance.Start("Explorer_StartSearch(async)")
 			local searching_before = Explorer.Searching
 			if text == "" then
 				return Explorer.StopSearch()
@@ -1055,11 +1059,16 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				end
 				Explorer.Refresh()
 				Explorer.Window:SetTitle("Explorer")
+				Environment.Performance.End("Explorer_StartSearch(sync)")
 			end)
+
+			Environment.Performance.End("Explorer_StartSearch(async)")
 		end,
 		StopSearch = function(Silent)
+			Environment.Performance.Start("Explorer_StopSearch")
 			Explorer.FilterEnabled = false
 			Explorer.Filters = nil
+			local selection = table.clone(Explorer.selection.List)
 			for i = 1, #Explorer.SearchThreads do pcall(task_cancel, Explorer.SearchThreads[i]) end
 			table_clear(Explorer.SearchThreads)
 			Explorer.SearchText = ""
@@ -1074,10 +1083,19 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				node2.Expanded = false
 			end
 			Explorer.Searching = false
+			if not Embedded and SyncNilInstances then
+				SyncNilInstances()
+			end
+			Explorer.ClearSelection()
+			for _, v in selection do
+				Explorer.ViewObject(v)
+				Explorer.GetNodeFromInstance(v).Selected = true
+			end
 			if Silent ~= true then
 				Explorer.Refresh()
 			end
 			Explorer.Window:SetTitle("Explorer")
+			Environment.Performance.End("Explorer_StopSearch")
 		end,
 		CheckForInstance = function(node, inst)
 			if node == nil then return false end
@@ -1259,8 +1277,57 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Explorer.ScrollY.VisibleSpace = math_round(Explorer.Window.GuiElems.Content.AbsoluteSize.Y / Environment.Settings.Explorer.Indent) - 2
 			Explorer.ScrollY.TotalSpace = count
 		end,
+		SortNodeTable = function(tbl)
+			if not Environment.Settings.Explorer.SortingEnabled then
+				return
+			end
+			table_sort(tbl,function(node1,node2)
+				if node1.Instance == nil then
+					return true
+				end
+				if node2.Instance == nil then
+					return false
+				end
+				local classes = Environment.RMD.Classes
+				local function getforinstance(inst: Instance)
+					local class = classes[inst.ClassName]
+					if class then
+						return class
+					end
+					for _,c in classes do
+						if inst:IsA(c) then
+							return c
+						end
+					end
+				end
+				local class1 = getforinstance(node1.Instance)
+				if class1 == nil then
+					return false
+				end
+				local class2 = getforinstance(node2.Instance)
+				if class2 == nil then
+					return true
+				end
+				if class1.ExplorerOrder == nil then
+					return false
+				end
+				if class2.ExplorerOrder == nil then
+					return true
+				end
+				return tonumber(class1.ExplorerOrder) < tonumber(class2.ExplorerOrder)
+			end)
+		end,
 		ExpandNode = function(node, Instant, NoRefresh)
 			if node == nil then return end
+			if node == Explorer.NilNode then
+				if SyncNilInstances then
+					SyncNilInstances()
+				end
+				node.Expanded = true
+				if NoRefresh then return node end
+				Explorer.Refresh(true)
+				return node
+			end
 			local inst = node.Instance
 			if inst then
 				local subnodes = node.Subnodes
@@ -1334,6 +1401,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				end
 
 				AttachNodeConnections(node)
+				Explorer.SortNodeTable(node.Subnodes)
 			end
 			node.Expanded = true
 			if NoRefresh then return node end
@@ -1504,17 +1572,17 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 					if Explorer.selection.List[i] ~= sel2[i] then match = false; break end
 				end
 			end
-
 			if not match then
+
+				Explorer.selection.List = sel
+				Explorer.NodeSelection = sel7
 				if not Embedded then
 					Environment.AppSignal:Fire("Properties", Explorer.Selected)
 				end
-				Explorer.selection.List = sel
-				Explorer.NodeSelection = sel7
 				Explorer.selection.Changed:Fire()
 				Explorer.NodeSelectionChanged:Fire()
 			end
-
+			match = false
 			Explorer.Selected = Explorer.selection.List
 			if #Explorer._selected ~= #Explorer.Selected then
 				match = false
@@ -1524,11 +1592,12 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				end
 			end
 			if match == false then
-				if not Embedded then
-					Environment.AppSignal:Fire("Properties", Explorer.Selected)
-				end
+
 				Explorer.NodeSelectionChanged:Fire()
 				Explorer._selected = Explorer.Selected
+				if (not Embedded) then
+					Environment.AppSignal:Fire("Properties", Explorer.Selected)
+				end
 			end
 
 			if Explorer.NilNode then
@@ -1689,6 +1758,68 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			node.NotYet = true
 			Explorer.Render()
 		end,
+		ViewObject = function(inst,dont_modify_selection)
+			if inst == nil then return end
+			if Explorer.IsObjectVisible(inst) then return end
+
+			local ancestors = Functions.GetAncestors(inst)
+			ancestors = Functions.ReverseTable(ancestors)
+
+			if not Embedded and Explorer.NilNode and SyncNilInstances then
+				local rootInst = (#ancestors > 0 and ancestors[1]) or inst
+				if rootInst ~= game then
+					if not (Explorer.NilNode.SubnodeMap and Explorer.NilNode.SubnodeMap[rootInst]) and not Explorer.GetNodeFromInstance(rootInst) then
+						SyncNilInstances()
+					end
+					if Explorer.NilNode.SubnodeMap and Explorer.NilNode.SubnodeMap[rootInst] then
+						Explorer.ExpandNode(Explorer.NilNode, true, true)
+					end
+				end
+			end
+
+			for i = 1, #ancestors do
+				local node2 = Explorer.GetNodeFromInstance(ancestors[i])
+				if node2 then Explorer.ExpandNode(node2, false, true) end
+			end
+
+			Explorer.UpdateVisibleNodes()
+			local node = Explorer.GetNodeFromInstance(inst)
+			if node then
+				if dont_modify_selection ~= true then
+					Explorer.ClearSelection()
+				end
+
+				node.Selected = true
+				local index = Explorer.GetNodeIndex(node)
+				local maxScroll = math_max(0, #Explorer.VisibleNodes - math_max(0, Explorer.ScrollY.VisibleSpace))
+				Explorer.ScrollY.Index = math_max(index - 1,0)--math_min(maxScroll, math_max(0, index - 2))
+				Explorer.ScrollY:Update()
+				Explorer.YOffset = Explorer.ScrollY.Index
+			end
+			if dont_modify_selection ~= true then
+				Explorer.UpdateSelection()
+			end
+
+			Explorer.Render()
+		end,
+		IsNodeVisible = function(node)
+			if node == nil then return false end
+			local visible = Explorer.VisibleNodes
+			local index = nil
+			for i = 1, #visible do
+				if visible[i] == node then
+					index = i
+					break
+				end
+			end
+			if index == nil then return false end
+			return index >= Explorer.ScrollY.Index + 1 and index <= Explorer.ScrollY.Index + Explorer.ScrollY.VisibleSpace
+		end,
+		IsObjectVisible = function(obj)
+			local node = Explorer.GetNodeFromInstance(obj)
+			if node == nil then return false end
+			return Explorer.IsNodeVisible(node)
+		end,
 		ShowContextMenu = function()
 			local context = Explorer.ContextMenu
 			if context == nil then return end
@@ -1696,32 +1827,43 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			context:Clear()
 			local sList = Explorer.selection.List
 			local emptyClipboard = #Explorer.clipboard == 0
-			local nilSelected = (Explorer.NilNode and Explorer.NilNode.Selected == true)
+			local nilSelected = (Explorer.NilNode.Selected == true)
+			local allUngroupable = true
+			for _, v in sList do
+				if not v:IsA("Frame") and not v:IsA("Folder") and not v:IsA("Model") then
+					allUngroupable = false
+				end
+			end
 
 			context:AddRegistered("CUT", nilSelected)
 			context:AddRegistered("COPY", nilSelected)
+			if Environment.setclipboard then 
+				context:AddRegistered("COPY_AS",nilSelected);
+			else
+				context:AddRegistered("COPY_AS",true)
+			end
 			context:AddRegistered("PASTE", emptyClipboard or nilSelected)
 			context:AddRegistered("DUPLICATE", nilSelected)
 			context:AddRegistered("DELETE", nilSelected)
 			context:AddRegistered("RENAME", #sList ~= 1 or nilSelected)
 
 			context:AddDivider()
-			context:AddRegistered("GROUP", not nilSelected)
-			context:AddRegistered("UNGROUP", not nilSelected)
-			context:AddRegistered("SELECT_CHILDREN")
-			context:AddRegistered("SELECT_DESCENDANTS")
-			context:AddRegistered("JUMP_TO_PARENT", nilSelected)
-			context:AddRegistered("EXPAND_ALL")
-			context:AddRegistered("COLLAPSE_ALL")
+			context:AddRegistered("GROUP",nilSelected)
+			context:AddRegistered("UNGROUP",  nilSelected or not allUngroupable)
+			context:AddRegistered("HIERARCHY")
+
 
 			context:AddDivider()
+			--[[
 			if Explorer.Searching then context:AddRegistered("CLEAR_SEARCH_AND_JUMP_TO") end
-			if Environment.setclipboard then context:AddRegistered("COPY_PATH") end
+			not used anymore since it done automatically
+			]]
+
 			context:AddRegistered("INSERT_OBJECT", nilSelected)
 			context:AddRegistered("SAVE_INST", nilSelected)
 			context:AddRegistered("CALL_FUNCTION", nilSelected)
 			context:AddRegistered("VIEW_CONNECTIONS", nilSelected)
-			context:AddRegistered("GET_REFERENCES")
+			context:AddRegistered("GET_REFERENCES",nilSelected)
 			context:AddRegistered("VIEW_API")
 
 			context:QueueDivider()
@@ -1754,38 +1896,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			end
 			context:Show()
 		end,
-		ViewObject = function(inst)
-			if Explorer.IsObjectVisible(inst) then return end
-			local ancestors = Functions.GetAncestors(inst)
-			ancestors = Functions.ReverseTable(ancestors)
-			for i = 1, #ancestors do
-				local node2 = Explorer.GetNodeFromInstance(ancestors[i])
-				if node2 then Explorer.ExpandNode(node2, true, true) end
-			end
-			Explorer.UpdateVisibleNodes()
-			local node = Explorer.GetNodeFromInstance(inst)
-			if node then
-				Explorer.ClearSelection()
-				node.Selected = true
-				local index = Explorer.GetNodeIndex(node)
-				Explorer.ScrollY.Index = math_max(0, index - 2)
-				Explorer.ScrollY:Update()
-				Explorer.YOffset = Explorer.ScrollY.Index
-			end
-			Explorer.UpdateSelection()
-			Explorer.Render()
-		end,
-		IsNodeVisible = function(node)
-			if node == nil then return false end
-			local index = Explorer.GetNodeIndex(node)
-			if index == nil then return false end
-			return index >= Explorer.ScrollY.Index and index <= Explorer.ScrollY.Index + Explorer.ScrollY.VisibleSpace
-		end,
-		IsObjectVisible = function(obj)
-			local node = Explorer.GetNodeFromInstance(obj)
-			if node == nil then return false end
-			return Explorer.IsNodeVisible(node)
-		end,
+
 	}
 
 	Explorer.Window:SetTitle("Explorer")
@@ -1812,21 +1923,21 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Font = 3,
 			Name = "SearchBox",
 			Parent = { 3 },
-			PlaceholderColor3 = Color3_fromRGB(100, 100, 100),
+			PlaceholderColor3 = Environment.Settings.Theme.PlaceholderText,
 			PlaceholderText = "Filter workspace (Ctrl+Shift+X)",
 			Position = UDim2_new(0, 4, 0, 0),
 			Size = UDim2_new(1, -24, 0, 18),
 			Text = "",
-			TextColor3 = Color3_new(1, 1, 1),
+			TextColor3 = Environment.Settings.Theme.Text,
 			TextSize = 14,
 			TextXAlignment = 0,
 		} },
 		{ 5, "UICorner", { CornerRadius = UDim_new(0, 2), Parent = { 3 } } },
-		{ 6, "TextButton", { AutoButtonColor = false, BackgroundColor3 = Environment.Settings.Theme.Menu, BackgroundTransparency = 1, BorderSizePixel = 0, Font = 3, Name = "Reset", Parent = { 3 }, Position = UDim2_new(1, -17, 0, 1), Size = UDim2_new(0, 16, 0, 16), Text = "", TextColor3 = Color3_new(1, 1, 1), TextSize = 14 } },
-		{ 7, "ImageLabel", { BackgroundColor3 = Color3_new(1, 1, 1), BackgroundTransparency = 1, Image = "rbxassetid://5034718129", ImageColor3 = Color3_new(100, 100, 100), Parent = { 6 }, Size = UDim2_new(0, 16, 0, 16) } },
-		{ 8, "TextButton", { AutoButtonColor = false, BackgroundColor3 = Environment.Settings.Theme.Menu, BackgroundTransparency = 1, BorderSizePixel = 0, Font = 3, Name = "Refresh", Parent = { 2 }, Position = UDim2_new(1, -20, 0, 1), Size = UDim2_new(0, 18, 0, 18), Text = "", TextColor3 = Color3_new(1, 1, 1), TextSize = 14, Visible = false } },
+		{ 6, "TextButton", { AutoButtonColor = false, BackgroundColor3 = Environment.Settings.Theme.Menu, BackgroundTransparency = 1, BorderSizePixel = 0, Font = 3, Name = "Reset", Parent = { 3 }, Position = UDim2_new(1, -17, 0, 1), Size = UDim2_new(0, 16, 0, 16), Text = "", TextColor3 = Environment.Settings.Theme.Text, TextSize = 14 } },
+		{ 7, "ImageLabel", { BackgroundColor3 = Color3_new(1, 1, 1), BackgroundTransparency = 1, Image = "rbxassetid://5034718129", ImageColor3 = Environment.Settings.Theme.PlaceholderText, Parent = { 6 }, Size = UDim2_new(0, 16, 0, 16) } },
+		{ 8, "TextButton", { AutoButtonColor = false, BackgroundColor3 = Environment.Settings.Theme.Menu, BackgroundTransparency = 1, BorderSizePixel = 0, Font = 3, Name = "Refresh", Parent = { 2 }, Position = UDim2_new(1, -20, 0, 1), Size = UDim2_new(0, 18, 0, 18), Text = "", TextColor3 = Environment.Settings.Theme.Text, TextSize = 14, Visible = false } },
 		{ 9, "ImageLabel", { BackgroundColor3 = Color3_new(1, 1, 1), BackgroundTransparency = 1, Image = "rbxassetid://5642310344", Parent = { 8 }, Position = UDim2_new(0, 3, 0, 3), Size = UDim2_new(0, 12, 0, 12) } },
-		{ 10, "Frame", { BackgroundColor3 = Color3_fromRGB(40, 40, 40), BorderSizePixel = 0, Name = "ScrollCorner", Parent = { 1 }, Position = UDim2_new(1, -16, 1, -16), Size = UDim2_new(0, 16, 0, 16), Visible = false } },
+		{ 10, "Frame", { BackgroundColor3 = Environment.Settings.Theme.ButtonPress, BorderSizePixel = 0, Name = "ScrollCorner", Parent = { 1 }, Position = UDim2_new(1, -16, 1, -16), Size = UDim2_new(0, 16, 0, 16), Visible = false } },
 		{ 11, "Frame", { BackgroundColor3 = Color3_fromRGB(1, 1, 1), BackgroundTransparency = 1, ClipsDescendants = true, Name = "List", Parent = { 1 }, Position = UDim2_new(0, 0, 0, 23), Size = UDim2_new(1, 0, 1, -23) } },
 	})
 
@@ -1880,10 +1991,10 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 
 	local Autofill = Instance_new("Frame")
 	Autofill.BorderSizePixel = 1
-	Autofill.BackgroundColor3 = Environment.Settings.Theme.Main2
+	Environment.SetColor(Autofill, "BackgroundColor3", Environment.Settings.Theme.Main2)
 	Autofill.Size = UDim2_new(1, -20, 0, 100)
 	Autofill.Position = UDim2_new(0, 10, 0, 20)
-	Autofill.BorderColor3 = Environment.Settings.Theme.Outline1
+	Environment.SetColor(Autofill, "BorderColor3", Environment.Settings.Theme.Outline1)
 	Autofill.Parent = Explorer.Window.GuiElems.Content
 	Autofill.ZIndex = 5
 	Autofill.Visible = false
@@ -1916,6 +2027,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		}
 		Explorer.InstanceNodeMap[obj] = node
 		Explorer.Nodes[#Explorer.Nodes + 1] = node
+		Explorer.SortNodeTable(Explorer.Nodes)
 		return node
 	end
 
@@ -2001,7 +2113,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	AddObjects()
 	IndexNodes()
 
-	local function SyncNilInstances()
+	SyncNilInstances = function()
 		if Embedded or not Explorer.NilNode or not Environment.Functions.getnilinstances then return end
 		local nilNode = Explorer.NilNode
 		local subnodes = nilNode.Subnodes
@@ -2011,7 +2123,10 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			nilNode.SubnodeMap = subnodeMap
 		end
 
-		local nils = Environment.Functions.getnilinstances()
+		local nils = {}
+		if Environment.Functions.Support.getnilinstances then
+			nils = Environment.Functions.getnilinstances()
+		end
 		local nilSet = {}
 		local changed = false
 
@@ -2087,11 +2202,11 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	Explorer.ScrollY = explorerScroll
 	Explorer.ScrollH = explorerScrollH
 	explorerScroll.Gui.Parent = Explorer.Window.GuiElems.Content
-	explorerScroll:Texture({ ThumbColor = Environment.Settings.Theme.Button, ThumbSelectColor = Environment.Settings.Theme.Highlight, ArrowColor = Color3_new(1, 1, 1), FrameColor = Environment.Settings.Theme.ButtonPress, ButtonColor = Environment.Settings.Theme.Highlight })
+	explorerScroll:Texture({ ThumbColor = Environment.Settings.Theme.Button, ThumbSelectColor = Environment.Settings.Theme.Highlight, ArrowColor = Environment.Settings.Theme.Text, FrameColor = Environment.Settings.Theme.ButtonPress, ButtonColor = Environment.Settings.Theme.Highlight })
 	explorerScroll:SetScrollFrame(Explorer.Window.GuiElems.Content, 3)
 	explorerScrollH.Gui.Visible = false
 	explorerScrollH.Gui.Parent = Explorer.Window.GuiElems.Content
-	explorerScrollH:Texture({ ThumbColor = Environment.Settings.Theme.Button, ThumbSelectColor = Environment.Settings.Theme.Highlight, ArrowColor = Color3_new(1, 1, 1), FrameColor = Environment.Settings.Theme.ButtonPress, ButtonColor = Environment.Settings.Theme.Highlight })
+	explorerScrollH:Texture({ ThumbColor = Environment.Settings.Theme.Button, ThumbSelectColor = Environment.Settings.Theme.Highlight, ArrowColor = Environment.Settings.Theme.Text, FrameColor = Environment.Settings.Theme.ButtonPress, ButtonColor = Environment.Settings.Theme.Highlight })
 	explorerScroll.Gui.Position = UDim2_new(0, 0, 0, 20)
 	task_spawn(function()
 		task_wait(1)
@@ -2194,7 +2309,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		local context = require(script.Parent.Parent.UI.Normal.ContextMenu)
 		module.InitInsertObject(Explorer)
 		context = context.new()
-		context.Iconless = true
+		context.Iconless = false
 		Explorer.ContextMenu = context
 		Explorer.Context = context
 		local ContextFunctions = {
@@ -2231,7 +2346,29 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Group = function()
 				local sList = Explorer.selection.List
 				if #sList == 0 then return end
+				local model = Instance_new("Folder", sList[#sList].Parent)
+				for i = 1, #sList do pcall(function() sList[i].Parent = model end) end
+				Explorer.Refresh()
+				task_spawn(function()
+					repeat task_wait(0.1) until Explorer.GetNodeFromInstance(model) ~= nil
+					Explorer.SelectNode(Explorer.GetNodeFromInstance(model), true, true)
+				end)
+			end,
+			GroupAsModel = function()
+				local sList = Explorer.selection.List
+				if #sList == 0 then return end
 				local model = Instance_new("Model", sList[#sList].Parent)
+				for i = 1, #sList do pcall(function() sList[i].Parent = model end) end
+				Explorer.Refresh()
+				task_spawn(function()
+					repeat task_wait(0.1) until Explorer.GetNodeFromInstance(model) ~= nil
+					Explorer.SelectNode(Explorer.GetNodeFromInstance(model), true, true)
+				end)
+			end,
+			GroupAsFrame = function()
+				local sList = Explorer.selection.List
+				if #sList == 0 then return end
+				local model = Instance_new("Frame", sList[#sList].Parent)
 				for i = 1, #sList do pcall(function() sList[i].Parent = model end) end
 				Explorer.Refresh()
 				task_spawn(function()
@@ -2266,9 +2403,11 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				for i = 1, #sList do
 					local node = Explorer.GetNodeFromInstance(sList[i])
 					if node == nil then continue end
+					Explorer.ExpandNode(node,false,false)
 					if node.Subnodes then
 						for c = 1, #node.Subnodes do newSelection[#newSelection + 1] = node.Subnodes[c] end
 					end
+
 					oldSelection[#oldSelection + 1] = node
 				end
 				for i = 1, #newSelection do newSelection[i].Selected = true end
@@ -2281,6 +2420,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				for i = 1, #sList do
 					local node = Explorer.GetNodeFromInstance(sList[i])
 					if node == nil then continue end
+					Explorer.ExpandAll(node,false,false)
 					node.Selected = false
 					local stack = {}
 					local sc = 0
@@ -2320,7 +2460,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				Explorer.UpdateSelection()
 				Explorer.Render()
 			end,
-			TeleportTo = function() pcall(function() Environment.LocalPlayer.Character.PrimaryPart:PivotTo(Explorer.selection.List[1]:GetPivot()) end) end,
+			TeleportTo = function() pcall(function() Environment.LocalPlayer.Character.PrimaryPart:PivotTo(Explorer.selection.List[1]:GetPivot() * Environment.Settings.Explorer.TeleportToOffset)  end) end,
 			ExpandAll = function()
 				local sList = Explorer.selection.List
 				for i = 1, #sList do Explorer.ExpandAll(Explorer.GetNodeFromInstance(sList[i])) end
@@ -2333,6 +2473,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				local inst = Explorer.selection.List[1]
 				SearchBox.Text = ""
 				Explorer.StopSearch()
+				task.wait(0.1)
 				Explorer.ViewObject(inst)
 			end,
 			CopyPath = function()
@@ -2348,6 +2489,27 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 					end
 				end
 				Environment.Functions.setclipboard(path)
+			end,
+			CopyAsJSON = function()
+				local parts = {}
+				for _, inst in Explorer.selection.List do
+					local w = {}
+					for _, group in Environment.GetProperties(inst,"Reflection") do
+						for _,prop in group.props do
+							local readable,_ = Functions.GetPropertyData(inst,prop)
+							if not readable then
+								continue
+							end
+							if Environment.Functions.Support.gethiddenproperty then
+								w[prop] = Environment.Functions.gethiddenproperty(inst,prop)
+							else
+								w[prop] = inst[prop]
+							end
+						end
+					end
+					parts[#parts + 1] = Environment.HttpService:JSONEncode(w)
+				end
+				Environment.Functions.setclipboard(Environment.HttpService:JSONEncode(parts))
 			end,
 			InsertObject = function()
 				local mouse = Environment.LocalPlayer:GetMouse()
@@ -2399,7 +2561,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		}
 
 		UserInputService.InputBegan:Connect(function(input, gameProcessed)
-			if Environment.IsCtrlDown() and input.KeyCode == Enum_KeyCode_Z then ContextFunctions.Cut() end
+			if Environment.IsCtrlDown() and input.KeyCode == Enum_KeyCode_X then ContextFunctions.Cut() end
 			if Environment.IsCtrlDown() and input.KeyCode == Enum_KeyCode_C then ContextFunctions.Copy() end
 			if Environment.IsCtrlDown() and Environment.IsShiftDown() and input.KeyCode == Enum_KeyCode_V then ContextFunctions.Paste() end
 			if Environment.IsCtrlDown() and input.KeyCode == Enum_KeyCode_D then ContextFunctions.Duplicate() end
@@ -2410,30 +2572,113 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			if Environment.IsShiftDown() and Environment.IsCtrlDown() and input.KeyCode == Enum_KeyCode_X then SearchBox:CaptureFocus() end
 		end)
 
-		context:Register("CUT", { Name = "Cut", IconMap = module.MiscIcons, Icon = "Cut", DisabledIcon = "Cut_Disabled", Shortcut = "Ctrl+Z", OnClick = ContextFunctions.Cut })
+		context:Register("CUT", { Name = "Cut", IconMap = module.MiscIcons, Icon = "Cut", DisabledIcon = "Cut_Disabled", Shortcut = "Ctrl+X", OnClick = ContextFunctions.Cut })
 		context:Register("COPY", { Name = "Copy", IconMap = module.MiscIcons, Icon = "Copy", DisabledIcon = "Copy_Disabled", Shortcut = "Ctrl+C", OnClick = ContextFunctions.Copy })
+		context:Register("COPY_AS", {
+			Name = "Copy As",
+			IconMap = module.MiscIcons, 
+			Icon = "Copy",
+			SubMenu = {
+				{
+					Name = "Copy as Path",
+					OnClick = ContextFunctions.CopyPath,
+					IconMap = module.MiscIcons, 
+					Icon = "Copy",
+				},
+				{
+					Name = "Copy as JSON",
+					OnClick = ContextFunctions.CopyAsJSON,
+					IconMap = module.MiscIcons, 
+					Icon = "Copy",
+				},
+			},
+		})
 		context:Register("PASTE", { Name = "Paste Into", IconMap = module.MiscIcons, Icon = "Paste", DisabledIcon = "Paste_Disabled", Shortcut = "Ctrl+Shift+V", OnClick = ContextFunctions.Paste })
 		context:Register("DUPLICATE", { Name = "Duplicate", IconMap = module.MiscIcons, Icon = "Copy", DisabledIcon = "Copy_Disabled", Shortcut = "Ctrl+D", OnClick = ContextFunctions.Duplicate })
 		context:Register("DELETE", { Name = "Delete", IconMap = module.MiscIcons, Icon = "Delete", DisabledIcon = "Delete_Disabled", Shortcut = "Del", OnClick = ContextFunctions.Delete })
 		context:Register("RENAME", { Name = "Rename", IconMap = module.MiscIcons, Icon = "Rename", DisabledIcon = "Rename_Disabled", Shortcut = "F2", OnClick = ContextFunctions.Rename })
-		context:Register("GROUP", { Name = "Group", IconMap = module.MiscIcons, Icon = "Group", DisabledIcon = "Group_Disabled", Shortcut = "Ctrl+G", OnClick = ContextFunctions.Group })
+
+
+		context:Register("GROUP", {
+			Name = "Group",
+			IconMap = module.MiscIcons,
+			Icon = "Group",
+			DisabledIcon = "Group_Disabled",
+			SubMenu = {
+				{
+					Name = "Group as Folder",
+					IconMap = module.MiscIcons,
+					Icon = "Group",
+					DisabledIcon = "Group_Disabled",
+					Shortcut = "Ctrl+G",
+					OnClick = ContextFunctions.Group,
+				},
+				{
+					Name = "Group as Model",
+					IconMap = module.MiscIcons,
+					Icon = "Group",
+					DisabledIcon = "Group_Disabled",
+					OnClick = ContextFunctions.GroupAsModel,
+				},
+				{
+					Name = "Group as Frame",
+					IconMap = module.MiscIcons,
+					Icon = "Group",
+					DisabledIcon = "Group_Disabled",
+					OnClick = ContextFunctions.GroupAsFrame,
+				},
+			},
+		})
 		context:Register("UNGROUP", { Name = "Ungroup", IconMap = module.MiscIcons, Icon = "Ungroup", DisabledIcon = "Ungroup_Disabled", Shortcut = "Ctrl+U", OnClick = ContextFunctions.Ungroup })
-		context:Register("SELECT_CHILDREN", { Name = "Select Children", IconMap = module.MiscIcons, Icon = "SelectChildren", DisabledIcon = "SelectChildren_Disabled", OnClick = ContextFunctions.Select_Children })
-		context:Register("SELECT_DESCENDANTS", { Name = "Select Descendants", IconMap = module.MiscIcons, Icon = "SelectChildren", DisabledIcon = "SelectChildren_Disabled", OnClick = ContextFunctions.Select_Descendants })
-		context:Register("JUMP_TO_PARENT", { Name = "Jump to Parent", IconMap = module.MiscIcons, Icon = "JumpToParent", OnClick = ContextFunctions.Jump_To_Parent })
-		context:Register("TELEPORT_TO", { Name = "Teleport To", IconMap = module.MiscIcons, Icon = "TeleportTo", OnClick = ContextFunctions.TeleportTo })
-		context:Register("EXPAND_ALL", { Name = "Expand All", OnClick = ContextFunctions.ExpandAll })
-		context:Register("COLLAPSE_ALL", { Name = "Collapse All", OnClick = ContextFunctions.CollapseAll })
+
+		context:Register("HIERARCHY", {
+			Name = "Hierarchy",
+			IconMap = module.MiscIcons,
+			Icon = "SelectChildren",
+			DisabledIcon = "SelectChildren_Disabled",
+			SubMenu = {
+				{
+					Name = "Select Children",
+					IconMap = module.MiscIcons,
+					Icon = "SelectChildren",
+					DisabledIcon = "SelectChildren_Disabled",
+					OnClick = ContextFunctions.Select_Children,
+				},
+				{
+					Name = "Select Descendants",
+					IconMap = module.MiscIcons,
+					Icon = "SelectChildren",
+					DisabledIcon = "SelectChildren_Disabled",
+					OnClick = ContextFunctions.Select_Descendants,
+				},
+				{
+					Name = "Jump to Parent",
+					IconMap = module.MiscIcons,
+					Icon = "JumpToParent",
+					OnClick = ContextFunctions.Jump_To_Parent,
+				},
+				{ Divider = true },
+				{
+					Name = "Expand All",
+					OnClick = ContextFunctions.ExpandAll,
+				},
+				{
+					Name = "Collapse All",
+					OnClick = ContextFunctions.CollapseAll,
+				},
+			},
+		})
 		context:Register("CLEAR_SEARCH_AND_JUMP_TO", { Name = "Clear Search and Jump to", OnClick = ContextFunctions.Clear_Search_And_Jump_To })
-		context:Register("COPY_PATH", { Name = "Copy Path", OnClick = ContextFunctions.CopyPath })
+
+		context:Register("TELEPORT_TO", { Name = "Teleport To", IconMap = module.MiscIcons, Icon = "TeleportTo", OnClick = ContextFunctions.TeleportTo })
 		context:Register("INSERT_OBJECT", { Name = "Insert Object", IconMap = module.MiscIcons, Icon = "InsertObject", OnClick = ContextFunctions.InsertObject })
-		context:Register("CALL_FUNCTION", { Name = "Call Function", IconMap = module.ClassIcons, Icon = 66, OnClick = ContextFunctions.CallFunction })
-		context:Register("GET_REFERENCES", { Name = "Get Lua References", IconMap = module.ClassIcons, Icon = 34, OnClick = function() end })
+		context:Register("CALL_FUNCTION", { Name = "Call Function", OnClick = ContextFunctions.CallFunction })
+		context:Register("GET_REFERENCES", { Name = "Get Lua References", OnClick = function() end })
 		context:Register("SAVE_INST", { Name = "Save to File", IconMap = module.MiscIcons, Icon = "Save", OnClick = ContextFunctions.SaveToFile })
 		context:Register("VIEW_CONNECTIONS", { Name = "View Connections", OnClick = function() end })
-		context:Register("VIEW_API", { Name = "View API Page", IconMap = module.MiscIcons, Icon = "Reference", OnClick = function() end })
-		context:Register("VIEW_OBJECT", { Name = "View Object", IconMap = module.ClassIcons, Icon = 5, OnClick = ContextFunctions.ViewObject })
-		context:Register("VIEW_SCRIPT", { Name = "View Script", IconMap = module.MiscIcons, Icon = "ViewScript", OnClick = ContextFunctions.ViewScript })
+		context:Register("VIEW_API", { Name = "View API Page", OnClick = function() end })
+		context:Register("VIEW_OBJECT", { Name = "View Object", OnClick = ContextFunctions.ViewObject })
+		context:Register("VIEW_SCRIPT", { Name = "View Script", OnClick = ContextFunctions.ViewScript })
 		context:Register("SELECT_CHARACTER", { Name = "Select Character", IconMap = module.ClassIcons, Icon = 9, OnClick = ContextFunctions.SelectCharacter })
 		context:Register("REFRESH_NIL", { Name = "Refresh Nil Instances", OnClick = function() SyncNilInstances() end })
 		context:Register("HIDE_NIL", { Name = "Hide Nil Instances", OnClick = function() if Explorer.HideNilInstances then Explorer.HideNilInstances() end end })
