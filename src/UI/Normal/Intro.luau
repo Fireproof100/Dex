@@ -1,21 +1,20 @@
-
-local Enviorment = require(script.Parent.Parent.Parent.Modules.Enviorment)()
+local Environment = require(script.Parent.Parent.Parent.Modules.Environment)()
 local module = {}
 -- TODO:
 -- Must Show errors
 module.CreateIntro = function(initStatus)
-	local gui = create({
+	local gui = Environment.create({
 		{1,"ScreenGui",{Name="Intro",}},
 		{2,"Frame",
 			{Active=true,
-				BackgroundColor3=Enviorment.Settings.Theme.Main1,
+				BackgroundColor3=Environment.Settings.Theme.Main1,
 				BorderSizePixel=0,Name="Main",
 				Parent={1},
 				Position=UDim2.new(0.5,-175,0.5,-100),
 				Size=UDim2.new(0,350,0,200),
 			}},
 		{3,"Frame",{
-			BackgroundColor3=Enviorment.Settings.Theme.Main2,
+			BackgroundColor3=Environment.Settings.Theme.Main2,
 			BorderSizePixel=0,
 			ClipsDescendants=true,
 			Name="Holder",
@@ -34,7 +33,7 @@ module.CreateIntro = function(initStatus)
 			Position=UDim2.new(0,-190,0,15),
 			Size=UDim2.new(0,100,0,50),
 			Text="Dex++++",
-			TextColor3=Color3.new(1,1,1),
+			TextColor3=Environment.Settings.Theme.Text,
 			TextSize=50,
 			TextTransparency=1,}},
 		{6,"TextLabel",{
@@ -46,7 +45,7 @@ module.CreateIntro = function(initStatus)
 			Position=UDim2.new(0,-230,0,60),
 			Size=UDim2.new(0,180,0,25),
 			Text="Ultimate Debugging Suite",
-			TextColor3=Color3.new(1,1,1),
+			TextColor3=Environment.Settings.Theme.Text,
 			TextSize=18,
 			TextTransparency=1,}},
 		{7,"TextLabel",{
@@ -58,18 +57,18 @@ module.CreateIntro = function(initStatus)
 			Position=UDim2.new(0,20,0,110),
 			Size=UDim2.new(0,180,0,25),
 			Text="Fetching API",
-			TextColor3=Color3.new(1,1,1),
+			TextColor3=Environment.Settings.Theme.Text,
 			TextSize=14,
 			TextTransparency=1,}},
 		{8,"Frame",{
-			BackgroundColor3=Enviorment.Settings.Theme.Main1,
+			BackgroundColor3=Environment.Settings.Theme.Main1,
 			BorderSizePixel=0,
 			Name="ProgressBar",
 			Parent={3},
 			Position=UDim2.new(0,110,0,145),
 			Size=UDim2.new(0,0,0,4),}},
 		{9,"Frame",{
-			BackgroundColor3=Enviorment.Settings.Theme.ListSelection2,
+			BackgroundColor3=Environment.Settings.Theme.ListSelection2,
 			BorderSizePixel=0,
 			Name="Bar",
 			Parent={8},
@@ -78,7 +77,7 @@ module.CreateIntro = function(initStatus)
 			BackgroundColor3=Color3.new(1,1,1),
 			BackgroundTransparency=1,
 			Image="rbxassetid://2764171053",
-			ImageColor3=Enviorment.Settings.Theme.Main2,
+			ImageColor3=Environment.Settings.Theme.Main2,
 			Parent={8},
 			ScaleType=1,
 			Size=UDim2.new(1,0,1,0),
@@ -92,7 +91,7 @@ module.CreateIntro = function(initStatus)
 			Position=UDim2.new(1,-110,1,-20),
 			Size=UDim2.new(0,105,0,20),
 			Text=""
-			,TextColor3=Color3.new(1,1,1),
+			,TextColor3=Environment.Settings.Theme.Text,
 			TextSize=14,
 			TextXAlignment=1,}},
 		{12,"UIGradient",{
@@ -106,8 +105,8 @@ module.CreateIntro = function(initStatus)
 			Parent={2},
 			Position=UDim2.new(1,-110,1,-35),
 			Size=UDim2.new(0,105,0,20),
-			Text=Enviorment.Version,
-			TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=1,}},
+			Text=Environment.Version,
+			TextColor3=Environment.Settings.Theme.Text,TextSize=14,TextXAlignment=1,}},
 		{14,"UIGradient",{
 			Parent={13},
 			Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
@@ -132,7 +131,7 @@ module.CreateIntro = function(initStatus)
 				Rotation=-30,
 				Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
 	})
-	Enviorment.Functions.protectgui(gui)
+	Environment.Functions.protectgui(gui)
 	gui.Parent = Instance.new("ScreenGui",script.Parent.Parent)
 	local backGradient = gui.Main.UIGradient
 	local outlinesGradient = gui.Main.Outlines.UIGradient
@@ -145,9 +144,9 @@ module.CreateIntro = function(initStatus)
 	local creatorGradient = creatorText.UIGradient
 	local statusText = gui.Main.Holder.StatusText
 	local progressBar = gui.Main.Holder.ProgressBar
-	local tweenS = Enviorment.TweenS
+	local tweenS = Environment.TweenS
 
-	local renderStepped = Enviorment.RunService.RenderStepped
+	local renderStepped = Environment.RunService.RenderStepped
 	local signalWait = renderStepped.wait
 	local fastwait = function(s)
 		if not s then return signalWait(renderStepped) end
