@@ -28,6 +28,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Fireproof100/Dex/refs
   - [x] Tag Editor
   - [x] Rewrite
 - [ ] Script Viewer
+   - [ ] Search
    - [ ] Autofill
    - [ ] Context menu
    - [x] Shortcuts
