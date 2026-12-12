@@ -47,7 +47,7 @@ module.New = function()
 
 			},
 			Table = {
-
+				"Value:",
 			},
 		}
 	}
@@ -113,59 +113,116 @@ module.New = function()
 				["Fenv"] = fenv,
 			}
 		end
+		if typeof(func) == "table" then
+			local icon,offset,size = Functions.GetIcon("StringValue")
+			node.Icon = icon
+			node.IconOffset = offset
+			node.IconSize = size	
+			node.Text = tostring(func)
+			node.Type = "Table"
+			node.Info = {
+				Value = func
+			}
+		end
 		Interface.Explorer.Nodes[#Interface.Explorer.Nodes+1] = node
 		Interface.Explorer.Refresh()
 	end
 
+	Interface.TypeContainers = {}
+	Interface.Buttons = {}
+
 	local frames = Interface.Frames
 	local props = Interface.Properties
-	local i = 0
-	for groupname,group in props do
 
+	for groupname, group in props do
+		local container = Frame.new(Info_Container.Gui)
+		container.Gui.Size = UDim2.new(1, 0, 1, 0)
+		container.Gui.BackgroundTransparency = 1
+		container.Gui.BorderSizePixel = 0
+		container.Gui.Visible = false
+		Interface.TypeContainers[groupname] = container
+
+		local i = 0
 		for _, prop in group do
 			i += 1
 			local new = SmallCodeFrame.new()
 			frames[groupname][#frames[groupname]+1] = new
-			local info_label = Label.new({Text = prop,TextXAlignment = Enum.TextXAlignment.Left,Parent = Info_Container.Gui})
-			info_label.Position = UDim2.new(0,5,0,info_label.Size.Y.Offset * (i - 1) + 5)
-			new.GuiElems.TextBox.Gui.Parent = Info_Container.Gui
-			new.GuiElems.TextBox.Gui.Position = UDim2.new(0,100,0,
-				new.GuiElems.TextBox.Gui.Size.Y.Offset * (i - 1) + 5) --Environment.GetTextSize(order[i]).X + 5
-			new.GuiElems.TextBox.Gui.Size = UDim2.new(1,-110,new.GuiElems.TextBox.Gui.Size.Y.Scale,new.GuiElems.TextBox.Gui.Size.Y.Offset) --(Environment.GetTextSize(order[i]).X + 10)
-			new.SetEditable(new,false)
+
+			local info_label = Label.new({
+				Text = prop,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Parent = container.Gui,
+			})
+			info_label.Position = UDim2.new(0, 5, 0, info_label.Size.Y.Offset * (i - 1) + 5)
+
+			new.GuiElems.TextBox.Gui.Parent = container.Gui
+			new.GuiElems.TextBox.Gui.Position = UDim2.new(0, 100, 0, new.GuiElems.TextBox.Gui.Size.Y.Offset * (i - 1) + 5)
+			new.GuiElems.TextBox.Gui.Size = UDim2.new(1, -110, new.GuiElems.TextBox.Gui.Size.Y.Scale, new.GuiElems.TextBox.Gui.Size.Y.Offset)
+			new.SetEditable(new, false)
 		end
 	end
-	Interface.AddButton = function(text,callback)
+	Interface.AddButton = function(text, callback, targetType)
 		local btn = Button.new()
 		btn.Gui.Parent = Control_Container.Gui
-		btn.OnClick.Connect(btn.OnClick,callback)
+		btn.OnClick.Connect(btn.OnClick, callback)
 		btn.Gui.Text = text
+		btn.Gui.Visible = (targetType == nil)
+
+		table.insert(Interface.Buttons, {
+			Button = btn,
+			TargetType = targetType,
+		})
 	end
 
 	Interface.ClearInfo = function()
+		for _, container in Interface.TypeContainers do
+			container.Gui.Visible = false
+		end
+		for _, entry in Interface.Buttons do
+			if entry.TargetType ~= nil then
+				entry.Button.Gui.Visible = false
+			end
+		end
 		for _, group in frames do
 			for _, frm in group do
 				frm:SetText("nil")
 			end
 		end
 	end
+
 	Interface.Refresh = function()
 		local sel_node = Interface.Explorer.NodeSelection[1]
 		Interface.ClearInfo()
-		if sel_node == nil then
+		if sel_node == nil or sel_node.Info == nil or sel_node.Type == nil then
 			return
 		end
-		if sel_node.Info == nil then
-			return
-		end
-		local i = 0;
-		for _,frm in frames[sel_node.Type] do
-			i += 1
-			local info = sel_node.Info[string.sub(props[sel_node.Type][i],1,#props[sel_node.Type][i]-1)]
 
+		local container = Interface.TypeContainers[sel_node.Type]
+		if container then
+			container.Gui.Visible = true
+		end
+
+		for _, entry in Interface.Buttons do
+			if entry.TargetType == nil then
+				entry.Button.Gui.Visible = true
+			elseif typeof(entry.TargetType) == "table" then
+				entry.Button.Gui.Visible = table.find(entry.TargetType, sel_node.Type) ~= nil
+			else
+				entry.Button.Gui.Visible = (entry.TargetType == sel_node.Type)
+			end
+		end
+
+		if not frames[sel_node.Type] then
+			return
+		end
+
+		local i = 0
+		for _, frm in frames[sel_node.Type] do
+			i += 1
+			local propName = string.sub(props[sel_node.Type][i], 1, #props[sel_node.Type][i] - 1)
+			local info = sel_node.Info[propName]
 			local str = Functions.Value_To_Luau(info)
 			frm:SetText(str)
-
 		end
 	end
 	Interface.Window:SetSize(400,300)
@@ -205,7 +262,7 @@ module.New = function()
 			end
 		end)
 		ArgumentPrompt.Show(ArgumentPrompt,{Functions.Value_To_Luau(Interface.Explorer.NodeSelection[1].Info["Upvalues"])})
-	end)
+	end,"Function")
 	Interface.AddButton("Change Constants",function()
 		if Interface.Explorer.NodeSelection[1] == nil then
 			return
@@ -235,7 +292,7 @@ module.New = function()
 			end
 		end)
 		ArgumentPrompt.Show(ArgumentPrompt,{Functions.Value_To_Luau(Interface.Explorer.NodeSelection[1].Info["Constants"])})
-	end)
+	end,"Function")
 	local function named(...)
 		return 10
 	end
@@ -247,6 +304,9 @@ module.New = function()
 	AddValue(function(a) end)
 	AddValue(function(b) return 10 end)
 	AddValue(named)
+	AddValue({12})
+	AddValue(newproxy(true))
+	AddValue(setmetatable({13},{__index = function() return 10 end}))
 
 	return Interface
 end
