@@ -137,6 +137,8 @@ module.Value_To_Luau = function(...)
 		return "[===[" .. value .. "]===]"
 	elseif typ == "number" then
 		return tostring(value)
+	elseif typ == "function" then
+		return Environment.decompile(typ) or "function() --[[failed to decompile]] end"
 	elseif typ == "CFrame" or typ == "Vector3" or typ == "Vector2" then
 		local value : CFrame = value
 		local x = "CFrame.new("
@@ -194,7 +196,14 @@ module.Value_To_Luau = function(...)
 				end
 			end
 		end
-		--x = x .. "}"
+		do
+			local _v = string.split(x,"")
+			if _v[#_v] == "}" then
+				return x
+			else
+				x ..= "}"
+			end
+		end
 		return x
 	end
 	return tostring(value)
