@@ -43,6 +43,7 @@ local s = {
 			Explorer = 0, Properties = 1, Script_Viewer = 2, Watcher = 3, Output = 4, ScriptEdit = 5, Book = 6, Executor = 7, Object = 8, Honey = 9 })
 		
 		local hidden = Environment.GetHidden()
+		
 		local t2 = tick()
 		Intro.SetProgress("Fetching API",1/(AppsL + 2)*1)
 		hidden.API = Environment.FetchAPI()
@@ -50,11 +51,17 @@ local s = {
 		hidden.RMD = Environment.FetchRMD()
 		print("API/RMD took " ,tick() - t2)
 		for i,v  in script.Parent.Apps:GetChildren() do
+			
 			Intro.SetProgress("Loading App: " .. v.Name,1/(AppsL + 2)*(i+2))
 			local t = tick()
 			local result = {}
 			
-			local content = require(v)
+			local content = nil
+			if v:IsA("Folder") then
+				content = require(v:FindFirstChild("Main"))
+			else
+				content = require(v)
+			end
 			if content.Beta and LoadSettings.Beta ~= true then
 				Intro.SetProgress("Skipped App: " .. v.Name,1/(AppsL+2)*(i+2))
 				continue
@@ -66,10 +73,12 @@ local s = {
 				else
 					result = {true,content.Init()}
 				end
-				
+
 			else
 				result = table.pack(pcall(content.Init))
 			end
+
+			
 			
 			
 
@@ -77,7 +86,7 @@ local s = {
 				Apps[v.Name] = result[1];
 				Intro.SetProgress("Failed Loading App: " .. v.Name,1/(AppsL+2)*(i+2))
 				Environment.dbg.warn("Error while loading " .. v.Name .. ": " .. result[2]);
-				task.wait(5)
+				--task.wait(5)
 			else
 				Apps[v.Name] = result[2];
 				Intro.SetProgress("Loaded App: " .. v.Name,1/(AppsL+2)*(i+2))
@@ -302,10 +311,14 @@ local s = {
 			Main.CreateApp({Name = "Console", IconMap = Environment.LargeIcons, Icon = "Output", Window = Apps.Console.Window})
 			
 			Main.CreateApp({Name = "Save Instance", IconMap = Environment.LargeIcons, Icon = "Watcher", Window = Apps.SaveInstance.Window})
-			
+			Main.CreateApp({Name = "Model Viewer", IconMap = Environment.LargeIcons, Icon = "Book", Window = Apps.ModelViewer.Window})
 			if LoadSettings.Beta then
-				Main.CreateApp({Name = "Function Interface", IconMap = Environment.LargeIcons, Icon = "Watcher", Window = Apps.Interface.Window})
-				Main.CreateApp({Name = "Remote Spy", IconMap = Environment.LargeIcons, Icon = "Script_Viewer", Window = Apps.RemoteSpy.Window})
+				if typeof(Apps.Interface) ~= "boolean" and typeof(Apps.RemoteSpy) ~= "boolean" then
+					if Apps.Interface.Window ~= nil and Apps.RemoteSpy.Window ~= nil  then
+						Main.CreateApp({Name = "Function Interface", IconMap = Environment.LargeIcons, Icon = "Watcher", Window = Apps.Interface.Window})
+						Main.CreateApp({Name = "Remote Spy", IconMap = Environment.LargeIcons, Icon = "Script_Viewer", Window = Apps.RemoteSpy.Window})
+					end
+				end
 			end
 			
 			
