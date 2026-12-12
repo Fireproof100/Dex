@@ -2,7 +2,7 @@ local __newindex = {}
 local module_hidden = {}
 local module = {}
 
-module.Version = "2.5.0"
+module.Version = "2.6.0"
 module.Performance = {
 	_Tasks = {},
 	Start = function(name)
@@ -11,7 +11,7 @@ module.Performance = {
 	End = function(name)
 		local x = tick() - module.Performance._Tasks[name]
 		module.Performance._Tasks[name] = nil
-		module.dbg.print("Task " .. name .. " took " .. tostring(x))
+		--module.dbg.print("Task " .. name .. " took " .. tostring(x))
 	end,
 }
 module.Performance.Stop = module.Performance.End
@@ -21,14 +21,19 @@ module.DefaultSettings = {
 		IconPack = "NewDark",
 		Indent = 20,
 		--Sorting = true,
+		
 		TeleportToOffset = Vector3.new(0, 0, 0),
 		ClickToRename = true, -- TODO
 		AutoUpdateSearch = true,
 		ShowHidden = true,
+		ShowDataModel = false,
 		--AutoUpdateMode = 0, -- 0 Default, 1 no tree update, 2 no descendant events, 3 frozen
 		PartSelectionBox = true,
 		GuiSelectionBox = true, -- TODO
 		--CopyPathUseGetChildren = true,
+	},
+	ScriptViewer = {
+		FontSize = 14,
 	},
 	Loader = {
 		WideMenu = false,
@@ -87,6 +92,8 @@ module.DefaultSettings = {
 		Important          = Color3.fromRGB(255, 0, 0),
 		ScrollThumb        = Color3.fromRGB(120,120,120),
 		ThumbSelect        = Color3.fromRGB(140,140,140),
+		ErrorUnderline     = Color3.fromRGB(255,65,65),
+		ErrorFrame         = Color3.fromRGB(255,55,55),
 		--ExplorerIconMap = "",
 		--MiscIconMap = "",
 		Syntax = {
@@ -176,6 +183,7 @@ module.DefaultSettings = {
 		}
 	}	
 }
+
 module.Settings = nil :: typeof(module.DefaultSettings)
 module.IsStudio = G2L == nil
 module.env = module
@@ -187,6 +195,9 @@ module.SavePath = "dexpppp.json"
 module.Functions = require(script.Parent.ExecutorSupport)(module)
 for i, v in module.Functions do
 	if i == "debug" then
+		continue
+	end
+	if i == "decompile" then
 		continue
 	end
 	module[i] = v
@@ -370,7 +381,11 @@ module.FetchAPI = function(callbackiflong, callbackiftoolong, XD)
 		rawAPI = rawAPI or game:HttpGet("https://raw.githubusercontent.com/infyiff/backup/refs/heads/main/rbx_api.dat")--game:HttpGet("http://setup.roblox.com/"..module.RobloxVersion.."-API-Dump.json")
 	else
 		if game.ReplicatedStorage:FindFirstChild("DexAPITest") then
-			rawAPI = game.ReplicatedStorage.DexAPITest:InvokeServer()
+			xpcall(function()
+				rawAPI = game.ReplicatedStorage.DexAPITest:InvokeServer()
+			end,function()
+				rawAPI = game.ReplicatedStorage.DexAPITest2:Invoke()
+			end)
 		else
 			error("NO API EXISTS")
 		end
@@ -656,7 +671,11 @@ module.FetchRMD = function()
 		rawXML = rawXML or game:HttpGet("https://raw.githubusercontent.com/CloneTrooper1019/Roblox-Client-Tracker/roblox/ReflectionMetadata.xml")
 	else
 		if game.ReplicatedStorage:FindFirstChild("DexRMDTest") then
-			rawXML = game.ReplicatedStorage.DexRMDTest:InvokeServer() --[["https://raw.githubusercontent.com/CloneTrooper1019/Roblox-Client-Tracker/roblox/ReflectionMetadata.xml"]]
+			xpcall(function()
+				rawXML = game.ReplicatedStorage.DexRMDTest:InvokeServer() --[["https://raw.githubusercontent.com/CloneTrooper1019/Roblox-Client-Tracker/roblox/ReflectionMetadata.xml"]]
+			end,function()
+				rawXML = game.ReplicatedStorage.DexRMDTest2:Invoke()
+			end)
 		else
 			error("NO RMD EXISTS")
 		end
@@ -800,7 +819,9 @@ module.FindColor = function(color: Color3)
 	return "NONE"
 end
 module.SetColor = function(inst: Instance,name:string, color:Color3)
-	inst[name] = color
+	pcall(function()
+		inst[name] = color
+	end)
 	if typeof(inst) == "table" then
 		inst = inst.Gui
 	end
@@ -819,7 +840,7 @@ module.CreateInstance = function(cls,props)
 	end
 	return inst
 end
-module.create = function(data)
+module.create = function(data:{[any]:any}): Instance
 	local insts = {}
 	for i, v in data do
 
@@ -841,6 +862,7 @@ module.create = function(data)
 	return insts[1]
 end
 module.FastWait = task.wait
+module.Notify = function(title:string,description:string) end
 module.ShowGui = function(gui)
 	if module.protectgui then
 		module.protectgui(gui)
@@ -1055,12 +1077,17 @@ module.Elevated = module.IsElevated()
 if module.IsExecutor() then
 	module.RobloxVersion = game:HttpGet("https://clientsettings.roblox.com/v2/client-version/WindowsStudio64/channel/LIVE"):match("(version%-[%w]+)")
 else
-	module.RobloxVersion = module.ReplicatedStorage.API:InvokeServer("https://clientsettings.roblox.com/v2/client-version/WindowsStudio64/channel/LIVE"):match("(version%-[%w]+)")
+	xpcall(function()
+		module.RobloxVersion = module.ReplicatedStorage.API:InvokeServer("https://clientsettings.roblox.com/v2/client-version/WindowsStudio64/channel/LIVE"):match("(version%-[%w]+)")
+	end,function()
+		module.RobloxVersion = module.ReplicatedStorage.API2:Invoke("https://clientsettings.roblox.com/v2/client-version/WindowsStudio64/channel/LIVE"):match("(version%-[%w]+)")
+	end)
 end
 module.AppSignal = require(script.Parent.Signal).new()
 module.DisplayOrders = {
 	SideWindow = 8,
 	Window = 10,
+	Notification = 100,
 	Menu = 100000,
 	Core = 101000,
 }
@@ -1092,10 +1119,10 @@ module.decompile = function(script: LuaSourceContainer):string
 		if options.decompErrorTimeoutTelemetry == false then
 			table.insert(query, "telemetry=false")
 		end
-		if module.Functions.Support.base64encode then
-			-- Some executors corrupt binary request bodies.
-			table.insert(query, "encoding=base64")
-		end
+		--if module.Functions.Support.base64encode then
+		--	-- Some executors corrupt binary request bodies.
+		--	table.insert(query, "encoding=base64")
+		--end
 		local url = API_URL .. "/decompile"
 		if #query > 0 then
 			url ..= "?" .. table.concat(query, "&")
@@ -1107,7 +1134,17 @@ module.decompile = function(script: LuaSourceContainer):string
 		local httpRequest = module.Functions.Fallbacks.HttpGet
 		local bytecode = script
 		if typeof(script) == "Instance" then
-			local fetched, result = module.Functions.getscriptbytecode(script)
+			local fetched, result = pcall(module.Functions.getscriptbytecode,script)
+			if not fetched then
+				return failure(result)
+			end
+			if result == nil then
+				return failure("No usable bytecode")
+			end
+			bytecode = result
+		end
+		if typeof(script) == "function" then
+			local fetched, result = pcall(module.Functions.getfunctionbytecode,script)
 			if not fetched then
 				return failure(result)
 			end
@@ -1124,7 +1161,7 @@ module.decompile = function(script: LuaSourceContainer):string
 			Url = url,
 			Method = "POST",
 			Headers = { ["Content-Type"] = "text/plain" },
-			Body = module.Functions.base64encode(bytecode),
+			Body = bytecode,
 		})
 		if not sent or type(response) ~= "table" then
 			return failure(response)
@@ -1300,9 +1337,9 @@ module.decompile = function(script: LuaSourceContainer):string
 		end
 
 		local decomp = function(src)
-			local ok, bytecode = pcall(module.Functions.getscriptbytecode, src)
+			local ok, bytecode = pcall(module.Functions.getbytecode, src)
 			if not ok then
-				return errorMessage("Failed to read script bytecode", bytecode)
+				return errorMessage("Failed to read bytecode", bytecode)
 			end
 
 			local url = buildUrl()
