@@ -249,7 +249,7 @@ module.CreateTemplate = function()
 				Position = UDim2_new(0, 26, 0, 0),
 				Size = UDim2_new(1, -26, 1, 0),
 				Text = "Workspace",
-				TextColor3 = Environment.Settings.Theme.Highlight6,
+				TextColor3 = Environment.Settings.Theme.Text,
 				TextSize = 14,
 				TextXAlignment = 0,
 			},
@@ -679,7 +679,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				Instance = child,
 				Parent = node,
 				Depth = pDepth + 1,
-				IndentIncrement = 0,
+				---IndentIncrement = 0,
 				IndentInc = node.IndentInc or 0,
 				IsNil = node.IsNil,
 				Renaming = false,
@@ -1221,6 +1221,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			if Explorer.ScrollY == nil then
 				return
 			end
+			Environment.Performance.Start("Explorer_UpdateVisibleNodes")
 			local visible = {}
 			local stack = {}
 			local sc = 0
@@ -1276,6 +1277,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			Explorer.VisibleNodes = visible
 			Explorer.ScrollY.VisibleSpace = math_round(Explorer.Window.GuiElems.Content.AbsoluteSize.Y / Environment.Settings.Explorer.Indent) - 2
 			Explorer.ScrollY.TotalSpace = count
+			Environment.Performance.End("Explorer_UpdateVisibleNodes")
 		end,
 		SortNodeTable = function(tbl)
 			if not Environment.Settings.Explorer.SortingEnabled then
@@ -1384,7 +1386,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 							Instance = inst2,
 							Parent = node,
 							Depth = childDepth,
-							IndentIncrement = 0,
+							--IndentIncrement = 0,
 							IndentInc = childIndentInc,
 							IsNil = childIsNil,
 							Renaming = false,
@@ -1528,6 +1530,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 		end,
 		RegisterCallback = function(f) Explorer.Callbacks[#Explorer.Callbacks + 1] = f end,
 		Refresh = function(skipSelection)
+			
 			Explorer.UpdateVisibleNodes()
 			if not skipSelection then
 				Explorer.UpdateSelection()
@@ -1607,6 +1610,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			end
 		end,
 		Render = function()
+			Environment.Performance.Start("Explorer_Render")
 			local container = Explorer.NodeContainer
 			if container and Environment.CheckMouseInGui and Environment.CheckMouseInGui(container) then
 				local mouse = Environment.Mouse
@@ -1623,6 +1627,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				if f then f() end
 			end
 			Explorer.UpdateScrollBounds()
+			Environment.Performance.End("Explorer_Render")
 		end,
 		GetAtIndex = function(index)
 			if index == nil then return nil end
@@ -2052,6 +2057,9 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 
 		if Environment.Settings.Explorer.ShowHidden then
 			local children = game:GetChildren()
+			if Environment.Settings.Explorer.ShowDataModel then
+				AddTopObject(game)
+			end
 			for i = 1, #children do
 				AddTopObject(Environment.Functions.cloneref(children[i]))
 			end
@@ -2074,6 +2082,9 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				end
 			end)
 		else
+			if Environment.Settings.Explorer.ShowDataModel then
+				AddTopObject(game)
+			end
 			local services = { "Workspace", "Players", "Lighting", "MaterialService", "NetworkClient", "ReplicatedFirst", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterGui", "StarterPack", "StarterPlayer", "Teams", "SoundService", "Chat", "TextChatService", "VoiceChatService", "LocalizationService", "TestService", "VRService", "AvatarSettings", "AvatarEditorService" }
 			for i = 1, #services do
 				local ok, svc = pcall(game.GetService, game, services[i])
@@ -2091,7 +2102,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	end
 
 	Environment.Settings.Explorer.Changed:Connect(function(k, v)
-		if k == "ShowHidden" and Embedded ~= true then
+		if (k == "ShowHidden" or k == "ShowDataModel") and Embedded ~= true then
 			Explorer.StopSearch(true)
 			for i = 1, #Explorer.Nodes do
 				if Explorer.Nodes[i] then
@@ -2135,7 +2146,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 			nilSet[obj] = true
 			if not subnodeMap[obj] then
 				local node = {
-					IndentIncrement = 2,
+					--IndentIncrement = 2,
 					IndentInc = 2,
 					IsNil = true,
 					Parent = nilNode,
@@ -2189,7 +2200,7 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	if Embedded ~= true then
 		Explorer.NilNode = AddTopObject(Explorer.NilInstancesFolder)
 		Explorer.NilNode.IndentInc = 1
-		Explorer.NilNode.IndentIncrement = 1
+		--Explorer.NilNode.IndentIncrement = 1
 		Explorer.NilNode.IsNil = true
 		Explorer.selection.Changed:Connect(function()
 			pcall(function() Explorer.selectionBox.Adornee = Explorer.selection.List[1] end)
@@ -2208,11 +2219,8 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 	explorerScrollH.Gui.Parent = Explorer.Window.GuiElems.Content
 	explorerScrollH:Texture({ ThumbColor = Environment.Settings.Theme.Button, ThumbSelectColor = Environment.Settings.Theme.Highlight, ArrowColor = Environment.Settings.Theme.Text, FrameColor = Environment.Settings.Theme.ButtonPress, ButtonColor = Environment.Settings.Theme.Highlight })
 	explorerScroll.Gui.Position = UDim2_new(0, 0, 0, 20)
-	task_spawn(function()
-		task_wait(1)
-		explorerScroll.Gui.Size = UDim2_new(0, 16, 1, -20)
-		explorerScroll.Gui.Position = UDim2_new(1, -16, 0, 23)
-	end)
+	explorerScroll.Gui.Size = UDim2_new(0, 16, 1, -20)
+	explorerScroll.Gui.Position = UDim2_new(1, -16, 0, 23)
 	explorerScrollH.Gui.Position = UDim2_new(0, 0, 1, -16)
 	explorerScrollH.Gui.Size = UDim2_new(1, -16, 0, 16)
 
@@ -2535,7 +2543,9 @@ module.NewExplorer = function(Embedded, ExplorerContainer)
 				local sList = Explorer.selection.List
 				for i = 1, #sList do
 					local node = sList[i]
-					if node:IsA("BasePart") or node:IsA("Model") then Explorer.ViewObject(node) end
+					if node:IsA("BasePart") or node:IsA("Model") then 
+						Environment.AppSignal:Fire("ModelViewer",node)	
+					end
 				end
 			end,
 			ViewScript = function() Environment.AppSignal:Fire("ScriptViewer", Explorer.selection.List[1]) end,
