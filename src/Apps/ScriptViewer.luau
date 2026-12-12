@@ -44,7 +44,7 @@ module.NewTab = function()
 		new.Update()
 		return nil
 	end,})
-	new.Update()
+	Update()
 	return new
 end
 
