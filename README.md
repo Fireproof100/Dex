@@ -30,7 +30,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Fireproof100/Dex/refs
 - [ ] Script Viewer
    - [ ] Search
    - [ ] Autofill
-   - [ ] Context menu
+   - [x] Auto Indentation
+   - [x] Context menu
    - [x] Shortcuts
    - [x] Execute Button
   - [x] Tabs
@@ -39,8 +40,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Fireproof100/Dex/refs
 API.Apps.Explorer.ViewObject(game.Players.LocalPlayer)
 ```
 - [x] Click to Select
-- [ ] Binary SaveInstance Module 
-- [ ] 3D Model Viewer
+- [x] Binary SaveInstance Setting 
+- [x] 3D Model Viewer
 - [x] Settings
 - [x] Plugin API. Example:
 ```lua
