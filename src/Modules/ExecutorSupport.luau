@@ -13,6 +13,25 @@ local function load(Environment)
 		newcclosure = function(func) return func end,
 		iscclosure = function(f) local s,_ = pcall(setfenv,f,getfenv(f));return not s end,
 		islclosure = function(f) local s,_ = pcall(setfenv,f,getfenv(f));return s end,
+		getscriptbytecode = function(scr)
+			if IsStudio then
+				local source = "local _v = 'unable to read source';print(_v)"
+				pcall(function()
+					source = scr.Source
+				end)
+				return require(workspace.vLuau).luau_compile(source)
+			else
+				return ""
+			end
+		end,
+		getfunctionbytecode = function(scr)
+			if IsStudio then
+				local source = "print(12)"
+				return require(workspace.vLuau).luau_compile(source)
+			else
+				return ""
+			end
+		end,
 		checkcaller = function() 
 			local caller = getfenv(debug.info(4,"f"));
 			local scr : Instance | nil = rawget(caller,"script"); 
@@ -60,7 +79,7 @@ local function load(Environment)
 		request = function(...)
 			local s,res = pcall(function(...)
 				return request(...)
-			end)
+			end,...)
 			if s then
 				return res
 			end
@@ -77,16 +96,42 @@ local function load(Environment)
 			end
 		end,
 		saveinstance = function(...)
-			local s,r = pcall(function(...)
-				local Params = {
-					RepoURL = "https://raw.githubusercontent.com/luau/UniversalSynSaveInstance/main/",
-					SSI = "saveinstance",
-				}
-				loadstring(module.HttpGet(Params.RepoURL .. Params.SSI .. ".luau", true), Params.SSI)()(...)
-			end,...)
-			if s then
-				return r
+			
+			
+			local Params = {
+				RepoURL = "https://raw.githubusercontent.com/luau/UniversalSynSaveInstance/main/",
+				BackupURL = "https://codeberg.org/phoriah/UniversalSynSaveInstance/raw/branch/main/",
+				USSI = "saveinstance",
+				Extension = ".luau",
+				USSI_FOLDER = "ussi_cache/",
+			}
+			local Cache = Params.USSI_FOLDER .. Params.USSI .. Params.Extension
+			local function fetch(url)
+				local ok, src = pcall(module.HttpGet, url .. Params.USSI .. Params.Extension, true)
+				return ok and src and src ~= "" and loadstring(src, Params.USSI), src
 			end
+			local fn, src = fetch(Params.RepoURL)
+			if not fn and Params.BackupURL then
+				fn, src = fetch(Params.BackupURL)	
+			end
+					
+			if fn then
+				task.spawn(function()
+					if module.Support.makefolder then
+						pcall(module.makefolder, Params.USSI_FOLDER)
+					end
+					if module.Support.writefile then
+						pcall(module.writefile, Cache, src)
+					end
+					
+				end)
+			else
+				local ok, cached = pcall(module.readfile, Cache)
+				fn = ok and cached and cached ~= "" and loadstring(cached, Params.USSI)
+			end
+			local synsaveinstance = assert(fn, "Failed to load " .. Params.USSI)()
+			local Options = {} -- Documentation: https://luau.github.io/UniversalSynSaveInstance/api/UniversalSynSaveInstance | https://phoriah.codeberg.page/UniversalSynSaveInstance/api/UniversalSynSaveInstance
+			synsaveinstance(Options)
 		end,
 		decompile = function(scr)
 			if IsStudio then
@@ -127,7 +172,7 @@ local function load(Environment)
 			return _G
 		end,
 		loadstring = loadstring,
-		base64Encode = function(input: string): string
+		base64encode = function(input: string): string
 			local inputBuffer = buffer.fromstring(input)
 			local encodedBuffer = Environment.EncodingService:Base64Encode(inputBuffer)
 			return buffer.tostring(encodedBuffer)
@@ -159,6 +204,7 @@ local function load(Environment)
 	end
 
 	-- Closure
+	Test("base64encode",base64encode,TEST_EXISTENCE_ONLY)
 	Test("getexecutorname",getexecutorname,TEST_EXISTENCE_ONLY)
 	Test("identifyexecutor",identifyexecutor,TEST_EXISTENCE_ONLY)
 	Test("newcclosure",newcclosure,function(v)
@@ -396,6 +442,7 @@ local function load(Environment)
 	end)
 	Test("decompile",decompile,TEST_EXISTENCE_ONLY)
 	Test("getscriptbytecode",getscriptbytecode,TEST_EXISTENCE_ONLY)
+	Test("getfunctionbytecode",getfunctionbytecode,TEST_EXISTENCE_ONLY)
 	Test("saveinstance",saveinstance,TEST_EXISTENCE_ONLY)
 	
 	Test("debug.getupvalue",debug.getupvalue,TEST_EXISTENCE_ONLY,true)
@@ -412,6 +459,7 @@ local function load(Environment)
 	Test("readfile",readfile,TEST_EXISTENCE_ONLY)
 	Test("writefile",writefile,TEST_EXISTENCE_ONLY)
 	Test("sethiddenproperty",sethiddenproperty,TEST_EXISTENCE_ONLY)
+	Test("getclipboard",getclipboard,TEST_EXISTENCE_ONLY)
 	local function Add(name)
 		if module.Support[name] == true then
 			local f = getfenv()[name]
@@ -439,7 +487,7 @@ local function load(Environment)
 						cut = "sdebug"
 					end
 					if i == #split then
-						if module.Fallbacks[name] then
+						if module.Fallbacks[name] and name ~= "getscriptbytecode" and name ~= "getfunctionbytecode" then
 							module.Support[name] = true
 						end
 						current[cut] = module.Fallbacks[name] or function(...) return (...) end
@@ -487,7 +535,8 @@ local function load(Environment)
 	Add("gethui")
 	Add("protectgui")
 	Add("getscriptbytecode")
-	Add("decompile")
+	Add("getfunctionbytecode")
+	--Add("decompile")
 	Add("saveinstance")
 	Add("isfunctionhooked")
 	Add("loadstring")
@@ -495,8 +544,18 @@ local function load(Environment)
 	Add("getloadedmodules")
 	Add("cloneref")
 	Add("setclipboard")
+	Add("base64encode")
+	Add("getclipboard")
+	module.HttpGet = HttpGet or module.Fallbacks.HttpGet
 	module.request = request or module.Fallbacks.request
-	module.edecompile = module.decompile :: (LuaSourceContainer) -> string
+	module.edecompile = decompile ~= nil and decompile or (module.Fallbacks.decompile :: (LuaSourceContainer) -> string)
+	module.getbytecode = function(v)
+		if typeof(v) == "function" then
+			return module.getfunctionbytecode(v)
+		else
+			return module.getscriptbytecode(v)
+		end
+	end
 	module.identifyexecutor = nil
 	module.getexecutorname = nil
 	if module.getexecutorname == nil and module.identifyexecutor == nil then
